@@ -1,6 +1,6 @@
 ---
 title: zauberzeug-claude-marketplace-pin-drifts-silently-behind-releases
-summary: "The zauberzeug-claude marketplace pins game-of-cards to a fixed tag (ref: v0.0.25), so Claude Code installs sourced from it silently skip every new release — v0.0.26 and v0.0.27 never reached consumers. Second instance of the pin-drift pattern fixed for the Anthropic community marketplace; this marketplace is Zauberzeug-owned, so the pin is directly fixable, but the durable mechanism (bump per release vs. float vs. extend the pin-check workflow) needs a maintainer decision."
+summary: "The zauberzeug-claude marketplace pins game-of-cards to a fixed tag, so Claude Code installs sourced from it skip every release until someone bumps the ref by hand: v0.0.26 and v0.0.28 never reached consumers (pin v0.0.25 until 2026-07-14, v0.0.27 until 2026-11-29, now v0.0.29). Second instance of the pin-drift pattern fixed for the Anthropic community marketplace; this marketplace is Zauberzeug-owned, so the pin is directly fixable, but the durable mechanism (bump per release vs. float vs. extend the pin-check workflow) needs a maintainer decision."
 status: open
 stage: null
 contribution: medium
@@ -11,7 +11,7 @@ advances: []
 advanced_by: []
 tags: [infra]
 definition_of_done: |
-  - [ ] MECHANICAL: The zauberzeug-claude marketplace resolves game-of-cards
+  - [x] MECHANICAL: The zauberzeug-claude marketplace resolves game-of-cards
     to v0.0.27 or later (pin bumped or replaced by a floating ref).
   - [ ] EMPIRICAL: `claude plugin marketplace update zauberzeug-claude` followed
     by `claude plugin update game-of-cards@zauberzeug-claude` lands 0.0.27+ in
@@ -46,17 +46,20 @@ sources game-of-cards as:
   "source": "git-subdir",
   "url": "https://github.com/zauberzeug/game-of-cards.git",
   "path": "claude-plugin",
-  "ref": "v0.0.25"
+  "ref": "v0.0.29"
 }
 ```
 
 ## What's broken
 
-The pin froze at `v0.0.25`. Both v0.0.26 (2026-07-01) and v0.0.27
-(2026-07-14) shipped without moving it, so every Claude Code install
-sourced from this marketplace kept resolving v0.0.25. Observed on a
-maintainer machine on 2026-07-14, immediately after the v0.0.27
-release:
+The pin moves only when someone bumps it by hand, and so far it has
+lagged every release. It froze at `v0.0.25` while v0.0.26 (2026-07-01)
+and v0.0.27 (2026-07-14) shipped, so every Claude Code install sourced
+from this marketplace kept resolving v0.0.25. After a manual bump to
+v0.0.27 it froze again: v0.0.28 (2026-10-13) never reached consumers,
+and fixes `main` shipped under the unchanged version string reached them
+only with the bump to v0.0.29 on 2026-11-29. Observed on a maintainer
+machine on 2026-07-14, immediately after the v0.0.27 release:
 
 - `installed_plugins.json` shows `game-of-cards@zauberzeug-claude` at
   `version: 0.0.25` for both the user-scope install and a
