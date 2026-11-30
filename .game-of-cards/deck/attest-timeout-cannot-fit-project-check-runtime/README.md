@@ -66,3 +66,11 @@ The engine preserves 300 seconds when absent, rejects invalid values as a
 failed check before spawning the command, and uses the effective value in both
 `subprocess.run` and the timeout summary. The shipped config template documents
 the field, and all bundled plugin engines carry the same implementation.
+
+## Post-close follow-up
+
+The overflow guard's bound is `threading.TIMEOUT_MAX`, but on POSIX
+`subprocess.run` with captured output raises `OverflowError` above 2147483 s.
+Timeouts between the two pass the guard and crash `goc attest` with a
+traceback. Tracked (unverified) on
+[attest-check-timeout-over-24-days-passes-validation-then-crashes-attest](../attest-check-timeout-over-24-days-passes-validation-then-crashes-attest/).

@@ -13,3 +13,13 @@
 - [x] advanced-by-closed — no advanced_by edges
 - [x] dod-100-percent — 4/4 ticked
 - [x] log-md-closure-entry — '## 2026-07-02 — Closure' present
+
+## 2026-11-30T01:07:38Z — Post-close: the parse-error swallow silently restores defaults
+
+An audit pass found a side effect of this card's fix. The parse-error branch
+returns `{}`, and every consumer then applies its default: auto-commit
+back on, closure_on_integration off, attest check lists empty. A config the
+vendored parser rejects (a leading `---`, a folded `>`) is therefore
+silently replaced. Parked as
+[unparseable-config-yaml-is-silently-ignored-and-auto-commit-turns-back-on](../unparseable-config-yaml-is-silently-ignored-and-auto-commit-turns-back-on/)
+(unverified).

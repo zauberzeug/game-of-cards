@@ -13,3 +13,15 @@
 - [x] advanced-by-closed — no advanced_by edges
 - [x] dod-100-percent — 5/5 ticked
 - [x] log-md-closure-entry — '## 2026-07-12 — Closure' present
+
+## 2026-11-30T01:07:38Z — Post-close: the overflow guard admits values subprocess cannot take
+
+An audit pass found that the guard's upper bound is `threading.TIMEOUT_MAX`
+(about 9.2e9 s). On POSIX, `subprocess.run(..., capture_output=True)` raises
+`OverflowError` above 2147483 s. Values between the two pass the guard and
+crash `goc attest` with a traceback. That contradicts this card's ticked DoD
+item about subprocess-overflowing values. The test covers only `10**300`.
+Parked as
+[attest-check-timeout-over-24-days-passes-validation-then-crashes-attest](../attest-check-timeout-over-24-days-passes-validation-then-crashes-attest/)
+(unverified). A `## Post-close follow-up` pointer was added to this card's
+README.

@@ -540,3 +540,46 @@ Three datums for the scope question:
 
 Row added; the count is reconciled in place: 39 edges, 29 rows, the gap
 still ten.
+
+## 2026-11-30T00:59:38Z — Fortieth instance: the engine moved under the published walkthroughs
+
+[published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/)
+(open, gate none). Four published pages walk a human through `goc` commands
+the CLI refuses. `ABOUT.md:94` gives `goc new "card title"`, which fails the
+title rule. The new → claim → close blocks in `CONTRIBUTING.md`, `goc.md` and
+`site/llms.txt` stall twice on a default scaffold: the claim refuses the
+missing summary, and the close refuses the `decision` gate. Seven documented
+commands are refused in all.
+
+Three datums for the scope question:
+
+- **The rot came from the engine, not the page.** The blocks were true when
+  written in May. `2560e7e8` (2026-05-30, done refuses a raised gate) and
+  `cf12dd7b` (2026-10-06, draft-clearing verbs refuse a missing summary) each
+  updated the agent-facing skill templates (`card-schema`, `create-card`) in
+  the same commit and stopped there. Neither touched a human-facing page that
+  walks through the verb it tightened. A claim-keyed sweep (Option B) run at
+  the engine commit would have needed to key on the verb, not on a sentence.
+- **`ABOUT.md` fell off a fix's file list again.** The twenty-fifth instance
+  records `--no-harness` surviving five months in `ABOUT.md` because the
+  card that removed it listed which docs to update, and `ABOUT.md` was not on
+  the list. The same thing happened here: the closed card
+  [manual-new-examples-use-invalid-card-titles](../manual-new-examples-use-invalid-card-titles/)
+  listed the site as `README.md:116`, and the README redesign moved the
+  sentence into the new `ABOUT.md` that morning. The same redesign commit
+  re-pointed the card's guard (a card-local `reproduce.py` scanning two named
+  files, run by no test) from `docs/cli.md` to `goc.md`, and left `ABOUT.md`
+  off the list. The commit that moved the offender out of the guard's sight
+  was the one that edited the guard. A guard keyed to a file list misses text
+  that moves between files, even when the move and the guard edit share a
+  commit.
+- **The executed class reaches its fourth instance and its cheapest guard.**
+  Like the fourteenth, twenty-third and twenty-fourth, the walkthroughs are
+  instructions a reader runs. The new card's `reproduce.py` reads the
+  commands out of the pages and runs them in a scratch deck. It needs no
+  restated expectation: each command must simply not be refused. It was
+  checked to exit 0 under two different fix shapes. The run-it technique
+  needs no per-claim derivation when the claim is "this command works".
+
+Row added; the count is reconciled in place: 40 edges, 30 rows, the gap still
+ten.

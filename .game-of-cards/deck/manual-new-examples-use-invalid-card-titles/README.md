@@ -93,3 +93,18 @@ For natural-language examples, keep them as agent prompts:
 
 Add a small docs regression that fails when README/docs contain
 `goc new "<text with spaces>"`.
+
+## Post-close follow-up
+
+The `README.md:116` site this card listed was never fixed. It moved.
+`e6dece2e` (the README redesign, the morning of the closure day) carried the
+sentence into the new `ABOUT.md`, and the closing fix (`2b40e9c7`) edited only
+`goc.md`. `ABOUT.md:94` still tells contributors to run
+`uv run goc new "card title"`. The ticked "focused docs regression" is this
+card's own `reproduce.py`, which no test runs. The redesign commit re-pointed
+its file list from `docs/cli.md` to `goc.md` and left `ABOUT.md` off it, so
+it cannot see the page. Its runtime half now exits 2 on "no Game of Cards deck
+found" before the title rule is reached. The regression, and the new → claim →
+close walkthroughs that two later engine fixes broke on three more pages, are
+tracked on
+[published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/).
