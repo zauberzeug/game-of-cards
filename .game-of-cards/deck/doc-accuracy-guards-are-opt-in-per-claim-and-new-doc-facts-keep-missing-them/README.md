@@ -49,6 +49,7 @@ advanced_by:
   - internal-project-name-keeps-reaching-cards-because-the-rule-against-it-is-unguarded
   - bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal
   - published-manual-card-walkthroughs-fail-when-run-as-written
+  - refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards
 tags: [meta-fix, documentation, infra]
 definition_of_done: |
   - [ ] (replace with real criteria once the decision below is recorded)
@@ -97,10 +98,11 @@ the *unguarded* claims.
 | `PublishedInternalNamesGuardTest` (in `tests/test_card_authoring_rules.py`) | [internal-project-name-keeps-reaching-cards-because-the-rule-against-it-is-unguarded](../internal-project-name-keeps-reaching-cards-because-the-rule-against-it-is-unguarded/) | 2026-11-09 |
 | `test_delivery_rows_leave_epic_orthogonal` (in `tests/test_canonical_tag_rows.py`) | [bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal](../bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal/) | 2026-11-20 |
 | *(none yet — open)* | [published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/) | — |
+| *(none yet — open)* | [refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards](../refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards/) | — |
 
-Forty instances across seven months, each its own file → claim → fix →
+Forty-one instances across seven months, each its own file → claim → fix →
 guard cycle. `advanced_by` is the authoritative count; the table above shows
-thirty of them, because nine closed instances and one still-open one carry
+thirty-one of them, because nine closed instances and one still-open one carry
 the edge but no row yet
 ([five-of-six-content-stubs-promise-inlining-no-shipped-skill-performs](../five-of-six-content-stubs-promise-inlining-no-shipped-skill-performs/),
 [meta-fix-predicate-cannot-fire-on-a-newly-filed-umbrella-card](../meta-fix-predicate-cannot-fire-on-a-newly-filed-umbrella-card/),

@@ -14,3 +14,22 @@ already taken for `superseded` on 2026-10-22 in
 `parked-decision-cards-are-never-re-checked-against-the-code-that-moved-under-them`.
 `reproduce.py` exits 1 on today's tree, and a copy pointed at a patched
 section that names the gate exits 0, so it can tell the two states apart.
+
+## 2026-11-30T02:30:00Z — Widened to the stale-open category; wired into the doc-accuracy family
+
+The pattern-generalization check at the end of the filing pass ran a verb
+sweep (`disproved` across `goc/templates/skills/` at `2560e7e8`). It found a
+second prescribed flip in the same skill. The stale-open category says "Flip
+to `disproved` if the original evidence has rotted away", and 83 of the 86
+stale-open cards that day were gated. One edit fixes both, so the card is
+widened instead of a sibling being filed beside it: summary, Location, What's
+broken, Fix and DoD now name both categories. `reproduce.py` checks both
+sections and keys on `human_gate` / "gated", since the stale-open section
+already says "gate" in its escalate bullet. It exits 1 today, still exits 1
+when only the decay section is patched, and exits 0 when both are.
+
+Wired as the forty-first instance of
+`doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them`
+(`advances` edge, row in its instance list, counts reconciled). The fortieth
+was rotted by the same engine commit. A DoD item keeps this card's row
+current at closure.

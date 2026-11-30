@@ -4,17 +4,23 @@ Card: refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuse
 
 Three readings, all from this checkout:
 
-1. The shipped skill text. `goc/templates/skills/refine-deck/SKILL.md`
-   § "Stale unverified parks" prescribes `disproved` for a refuted or a
-   thrice-unreproduced park, and says nothing about `human_gate`.
+1. The shipped skill text. Two categories of
+   `goc/templates/skills/refine-deck/SKILL.md` prescribe a `disproved` flip:
+   § "Stale unverified parks" (a refuted or thrice-unreproduced park) and
+   § "Stale-open cards" (a card whose evidence rotted). Neither says what to
+   do with a card whose `human_gate` is not `none`.
 2. The engine. In a scratch deck, `goc status <card> disproved` on an
    unverified card at `human_gate: decision` exits 2, writes nothing, and
    tells the caller to run `goc decide` — the human's gate-lowering verb.
 3. The population. How many live unverified parks in this deck are gated,
-   i.e. how often (1) meets (2).
+   i.e. how often (1) meets (2) in the decay category.
 
-Exit 1 while the section prescribes the flip and never names the gate and
-the engine refuses; exit 0 once the section names the gate (the fix).
+A section counts as fixed once it speaks of gated cards (`human_gate` or
+"gated"); the bare word "gate" does not count, because the stale-open
+section already uses it for escalating a gate.
+
+Exit 1 while either section prescribes the flip without that branch and
+the engine refuses; exit 0 once both sections carry it (the fix).
 """
 
 from __future__ import annotations
@@ -74,21 +80,31 @@ def goc(*args: str, cwd: Path) -> subprocess.CompletedProcess:
     )
 
 
-def skill_section() -> str:
+SECTIONS = ("Stale unverified parks", "Stale-open cards")
+GATED = re.compile(r"human_gate|\bgated\b")
+
+
+def skill_section(heading: str) -> str:
     text = SKILL.read_text(encoding="utf-8")
-    m = re.search(r"^### Stale unverified parks\n.*?(?=^### |\Z)", text, re.M | re.S)
+    m = re.search(
+        r"^### " + re.escape(heading) + r"[^\n]*\n.*?(?=^### |\Z)", text, re.M | re.S
+    )
     if m is None:
-        raise SystemExit(f"CRASH: no '### Stale unverified parks' section in {SKILL}")
+        raise SystemExit(f"CRASH: no '### {heading}' section in {SKILL}")
     return m.group(0)
 
 
 def main() -> int:
-    section = skill_section()
-    prescribes = bool(re.search(r"\bdisproved\b", section))
-    names_gate = bool(re.search(r"\bgate\b|human_gate", section))
-    print(f"[skill] {SKILL.relative_to(ROOT)} § Stale unverified parks")
-    print(f"        prescribes a `disproved` flip: {prescribes}")
-    print(f"        names the gate anywhere in the section: {names_gate}")
+    unbranched = []
+    for heading in SECTIONS:
+        section = skill_section(heading)
+        prescribes = bool(re.search(r"\bdisproved\b", section))
+        branch = bool(GATED.search(section))
+        print(f"[skill] {SKILL.relative_to(ROOT)} § {heading}")
+        print(f"        prescribes a `disproved` flip: {prescribes}")
+        print(f"        speaks of gated cards (human_gate / gated): {branch}")
+        if prescribes and not branch:
+            unbranched.append(heading)
 
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
@@ -115,17 +131,20 @@ def main() -> int:
     print(f"[deck]  live unverified parks: {len(parks)}; by gate: {dict(sorted(gates.items()))}")
     print(f"        gated (no executable disposition under the category): {gated}")
 
-    if prescribes and not names_gate and refused and redirects:
+    if unbranched and refused and redirects:
         print(
-            "DEFECT PRESENT: the category prescribes a `disproved` flip with no "
-            "gated-card branch, and the engine refuses that flip on a gated card "
-            "while pointing the caller at `goc decide`."
+            f"DEFECT PRESENT: {len(unbranched)} "
+            f"{'category' if len(unbranched) == 1 else 'categories'} "
+            f"({', '.join(unbranched)}) {'prescribes' if len(unbranched) == 1 else 'prescribe'} "
+            "a `disproved` flip with no gated-card "
+            "branch, and the engine refuses that flip on a gated card while pointing "
+            "the caller at `goc decide`."
         )
         return 1
     if not refused:
         print("UNEXPECTED: the engine no longer refuses a terminal flip on a gated card.")
         return 2
-    print("PASS: the category names the gate, so a gated park has a written disposition.")
+    print("PASS: both categories speak of gated cards, so a gated card has a written disposition.")
     return 0
 
 

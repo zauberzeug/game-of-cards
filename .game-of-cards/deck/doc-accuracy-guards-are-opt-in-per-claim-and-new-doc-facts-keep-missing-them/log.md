@@ -583,3 +583,46 @@ Three datums for the scope question:
 
 Row added; the count is reconciled in place: 40 edges, 30 rows, the gap still
 ten.
+
+## 2026-11-30T02:25:00Z — Forty-first instance: the same engine commit left an agent-facing skill prescribing the flip it refused
+
+[refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards](../refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards/)
+(open, gate none). `Skill(refine-deck)` prescribes a `disproved` flip in two
+categories: in its 90-day unverified decay for a refuted or thrice-unreproduced
+park, and in its stale-open category for a card whose evidence rotted. Since
+`2560e7e8`, `goc status <t> disproved` refuses any card whose `human_gate` is
+not `none`. Five of the eight live unverified parks and 83 of the 86
+stale-open cards are gated, because `goc new` defaults to `decision`. Found
+by the 2026-11-30 refine-deck pass, whose two decay candidates were both
+refuted and both gated.
+
+Three datums for the scope question:
+
+- **The fortieth's engine commit, one surface closer in.** The fortieth
+  records that `2560e7e8` and `cf12dd7b` updated the agent-facing skill
+  templates and stopped short of the human-facing pages. For `2560e7e8` even
+  the agent-facing sweep was partial. Among skill templates it touched
+  `card-schema/SKILL.md` alone, and left two refine-deck categories
+  prescribing the very flip it started refusing, for six months. A
+  verb-keyed sweep at the engine commit (`disproved` across
+  `goc/templates/skills/`) lists both categories' lines among its hits. The
+  unit that would have caught both instances is the verb the commit
+  tightened, not a page or a sentence.
+- **The tool's own error message completes the rot.** This is the fifth
+  instance of the executed class, after the fourteenth, twenty-third,
+  twenty-fourth and fortieth. Here the stale instruction fails cleanly, and
+  the harm comes after: the refusal names `goc decide`, the human's
+  gate-lowering verb, as the way through. An agent that obeys the skill and
+  then the error clears a human gate, which the skill's own stale-parks
+  category forbids. A stale procedure combined with a helpful error message
+  becomes a gate violation, and neither text is wrong on its own.
+- **A latent branch is invisible until it fires.** The instruction is only
+  executed when a candidate is both gated and refuted on evidence. Until
+  then no run reaches the refusal, and a reader sees a plausible option
+  list. The card's `reproduce.py` uses the run-it technique: it forces the
+  branch in a scratch deck instead of waiting for the deck to produce the
+  combination. It exits 1 today, 1 with only one section patched, and 0 with
+  both.
+
+Row added; the count is reconciled in place: 41 edges, 31 rows, the gap
+still ten.
