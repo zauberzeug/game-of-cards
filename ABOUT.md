@@ -91,6 +91,6 @@ When working from a checkout of this repo, use the repo-local form so you run th
 uv run goc install --agents codex
 ```
 
-This repo uses Game of Cards to track its own work. The `deck/` directory is the backlog; each card is a directory under that with a frontmatter-validated `README.md` and an append-only `log.md`. If you want to contribute to existing work, pick an open card and update that card as part of your change. If you want to propose new work, run `uv run goc new "card title"` to scaffold the card directory.
+This repo uses Game of Cards to track its own work. The `deck/` directory is the backlog; each card is a directory under that with a frontmatter-validated `README.md` and an append-only `log.md`. If you want to contribute to existing work, pick an open card and update that card as part of your change. If you want to propose new work, run `uv run goc new my-card-title --gate none --summary "what + why"` to scaffold the card directory. Titles are lower-kebab-case, the claim refuses a card with no one-line summary, and `goc done` refuses one left at the default `decision` gate; drop `--gate none` only if a maintainer should decide on the card first.
 
 We are open to contributions of all sizes, from fixing typos to implementing new features. If you're not sure where to start, ask your LLM to check the open cards in `deck/` and see if anything catches your eye. If you want to propose a new feature or improvement, feel free to file an issue or PR; we will convert issues into cards quickly.

@@ -62,12 +62,21 @@ directory with frontmatter, a body, and a Definition of Done. The
 agent (or you) files a card, claims it, implements, and closes it.
 
 ```bash
-uv run goc                            # show open queue
-uv run goc --board                    # kanban view
-uv run goc new "my-card-title"        # file a new card
-uv run goc status my-card-title active  # claim it
-uv run goc done my-card-title         # close (after DoD ticks)
+uv run goc                                                       # show open queue
+uv run goc --board                                               # kanban view
+uv run goc new my-card-title --gate none --summary "what + why"  # file a new card
+uv run goc status my-card-title active                           # claim it
+uv run goc done my-card-title                                    # close (after DoD ticks)
 ```
+
+Fill in the body and the Definition of Done that `goc new` scaffolds
+before you claim the card, and tick every box before you close it.
+Each flag serves a later step: the claim refuses a card with no
+one-line `summary:`, and `goc done` refuses one whose `human_gate` is
+not `none`. Filed without `--gate none`, the card sits at the default
+`decision` gate until
+`uv run goc decide my-card-title --decision <choice> --because <reason>`
+lowers it.
 
 More on the workflow lives in [`AGENTS.md`](AGENTS.md); the verb-level
 CLI reference is in [`goc.md`](goc.md).

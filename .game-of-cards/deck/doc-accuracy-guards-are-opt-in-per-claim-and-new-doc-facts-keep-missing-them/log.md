@@ -626,3 +626,15 @@ Three datums for the scope question:
 
 Row added; the count is reconciled in place: 41 edges, 31 rows, the gap
 still ten.
+
+## 2026-11-30T04:38:49Z — Fortieth instance closed
+
+[published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/)
+closed with `tests/test_published_walkthroughs_run_as_written.py`; its row
+now names the guard. One datum for the scope question: this guard is not keyed
+to a claim. It globs root-level markdown and `site/`, parses every inline
+`goc new <title>` example and every code block that files a card, and runs
+them in a scratch deck. A page added later, or a verb that tightens later, is
+covered without a new test. Its reach stops at that shape — a documented
+command that runs in an empty deck — so prose claims stay opt-in, as the
+card describes. Count unchanged: 41 edges, 31 rows, the gap still ten.

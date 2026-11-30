@@ -97,7 +97,7 @@ the *unguarded* claims.
 | `PayloadManifestTest` + `PreFixManifestFiresTest` + `ManifestFormatTest` (own file, `tests/test_plugin_payload_dependency_manifests.py`) | [plugin-payload-still-declares-click-and-pyyaml-dependencies-the-engine-dropped](../plugin-payload-still-declares-click-and-pyyaml-dependencies-the-engine-dropped/) | 2026-10-17 |
 | `PublishedInternalNamesGuardTest` (in `tests/test_card_authoring_rules.py`) | [internal-project-name-keeps-reaching-cards-because-the-rule-against-it-is-unguarded](../internal-project-name-keeps-reaching-cards-because-the-rule-against-it-is-unguarded/) | 2026-11-09 |
 | `test_delivery_rows_leave_epic_orthogonal` (in `tests/test_canonical_tag_rows.py`) | [bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal](../bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal/) | 2026-11-20 |
-| *(none yet — open)* | [published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/) | — |
+| `PublishedWalkthroughsRunAsWrittenTest` + `GocNewSummaryHintTest` (own file, `tests/test_published_walkthroughs_run_as_written.py`) | [published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/) | 2026-11-30 |
 | *(none yet — open)* | [refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards](../refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards/) | — |
 
 Forty-one instances across seven months, each its own file → claim → fix →

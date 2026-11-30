@@ -7373,10 +7373,22 @@ def _cmd_new(args):
     # deck-path display used elsewhere (e.g. the rebase-conflict path above).
     rel = card_dir.relative_to(DECK_ROOT)
     print(f"created {rel}/")
+    # Without --summary the scaffold has no `summary:` key, and every verb that
+    # releases the draft refuses it (summary_release_error). This hint is all a
+    # reader gets between filing and claiming, so it must name the line —
+    # "keep the generated frontmatter" alone reads as "the frontmatter is done".
+    if summary is None:
+        edit = (
+            f"fill the body and DoD, and add a one-line `summary:` (what + why) to the "
+            f"frontmatter — `goc status {title} active`, `goc publish` and `goc done` refuse "
+            f"to release the draft without one;"
+        )
+    else:
+        edit = "fill the body and DoD —"
     print(
-        f"Next: edit {rel}/README.md in place to fill the body and DoD — keep the generated "
-        f"frontmatter (created, draft) rather than rewriting the file; then ask your agent "
-        f"to implement the card."
+        f"Next: edit {rel}/README.md in place to {edit} keep the generated frontmatter "
+        f"(created, draft) rather than rewriting the file; then ask your agent to implement "
+        f"the card."
     )
     # Default for `goc new` is NO commit so the scaffold-then-fill-in
     # workflow is unchanged; --commit is the opt-in for wired filings so

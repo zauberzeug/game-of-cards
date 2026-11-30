@@ -124,13 +124,15 @@ Full CLI reference: https://game-of-cards.com/goc/
 ## Daily commands
 
 ```bash
-goc                        # open queue sorted by leverage
-goc --board                # kanban board by status
-goc new rename-the-button  # scaffold a new card
-goc status <title> active  # claim a card
-goc done <title>           # close after all DoD boxes are ticked
-goc validate               # check frontmatter
+goc                                                           # open queue sorted by leverage
+goc --board                                                   # kanban board by status
+goc new rename-the-button --gate none --summary "what + why"  # scaffold a new card
+goc status <title> active                                     # claim a card
+goc done <title>                                              # close after all DoD boxes are ticked
+goc validate                                                  # check frontmatter
 ```
+
+`--summary` writes the one-line summary the claim requires, and `--gate none` lets `goc done` close the card. A card filed without `--gate none` sits at the default `decision` gate until `goc decide <title> --decision <choice> --because <reason>` lowers it.
 
 ## More
 

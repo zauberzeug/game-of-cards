@@ -73,7 +73,7 @@ uv run goc install --agents codex
 Once `goc install` has scaffolded the substrate, the deck is empty. Two ways to seed it:
 
 - **Ask your coding agent.** Say "audit the deck" (or "find issues to file as cards"). This triggers the `audit-deck` skill, which audits the repo for previously-undocumented defects, doc drift, missing tests, or architectural smells, and files each finding as a card via `goc new`. Re-invoke until the queue is the size you want.
-- **By hand.** `goc new rename-the-export-button` scaffolds a single card with valid frontmatter and a placeholder Definition of Done that `goc done` will refuse to close until you fill it in. You may run it from any nested directory: GoC walks upward to the nearest existing `.game-of-cards/` root. If none exists, it refuses and points back to `goc install` instead of creating a stray deck. Every other verb treats that same root as the project root, so from a subdirectory `goc attest` runs the closure checks at the root, `goc validate` checks the whole install, `goc upgrade` upgrades the enclosing install, and `goc install` refuses as already installed. Under shared-deck worktree mode the project root is the linked worktree's own checkout, while the deck stays in the primary tree.
+- **By hand.** `goc new rename-the-export-button --gate none --summary "Rename the export button: its label is ambiguous"` scaffolds a single card with valid frontmatter and a placeholder body and Definition of Done for you to fill in. Claiming it (`goc status rename-the-export-button active`) needs the one-line `summary:` that `--summary` writes, and `goc done` closes it only when every DoD box is ticked and its `human_gate` is `none` — without `--gate none` the card is filed at the default `decision` gate, which `goc decide` must lower first. You may run `goc new` from any nested directory: GoC walks upward to the nearest existing `.game-of-cards/` root. If none exists, it refuses and points back to `goc install` instead of creating a stray deck. Every other verb treats that same root as the project root, so from a subdirectory `goc attest` runs the closure checks at the root, `goc validate` checks the whole install, `goc upgrade` upgrades the enclosing install, and `goc install` refuses as already installed. Under shared-deck worktree mode the project root is the linked worktree's own checkout, while the deck stays in the primary tree.
 
 ## Upgrade an install
 
@@ -282,7 +282,7 @@ If you prefer to delete the stale tree directly: `rm -rf deck/` removes the lega
 goc
 goc --board
 goc -v --status all
-goc new rename-the-button-to-export
+goc new rename-the-button-to-export --gate none --summary "Rename the export button: its label is ambiguous"
 goc status rename-the-button-to-export active
 goc wait rename-the-button-to-export --reason external
 goc done rename-the-button-to-export
@@ -295,11 +295,11 @@ Common verbs:
 |---|---|
 | `goc` | Show the open queue, sorted by leverage. |
 | `goc --board` | Show a kanban board by status. |
-| `goc new <title>` | Create a card under the nearest ancestor's `.game-of-cards/deck/<title>/`; requires a prior `goc install`. |
-| `goc status <title> <state>` | Move a card through `open`, `active`, `disproved`, or `superseded`. The enum still accepts the deprecated `blocked`; use `goc wait` instead. |
+| `goc new <title>` | Create a draft card under the nearest ancestor's `.game-of-cards/deck/<title>/`; requires a prior `goc install`. `--summary` writes the one-line `summary:` the claim needs; `--gate` defaults to `decision`. |
+| `goc status <title> <state>` | Move a card through `open`, `active`, `disproved`, or `superseded`; claiming a draft (`active`) needs its one-line `summary:`. The enum still accepts the deprecated `blocked`; use `goc wait` instead. |
 | `goc wait <title> --reason <r>` | Set the impediment overlay — the card stays `open` and visible, and is withheld only from `--ready`. `--clear` removes it. |
 | `goc decide <title> --decision X --because Y` | Record a human decision and lower the card gate. |
-| `goc done <title>` | Close a card after every Definition-of-Done checkbox is ticked. |
+| `goc done <title>` | Close a card once every Definition-of-Done checkbox is ticked and its `human_gate` is `none` (`goc decide` lowers a raised gate). |
 | `goc validate` | Validate card frontmatter and schema constraints. |
 | `goc install` | Install the methodology into the current repo. |
 | `goc upgrade` | Re-sync generated templates in an existing install. |
