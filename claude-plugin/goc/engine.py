@@ -120,30 +120,69 @@ def _detect_worktree_common_root(cwd: Path) -> Path | None:
     return None if common_dir is None else _primary_working_tree(common_dir)
 
 
+class DeckConfigError(Exception):
+    """A config.yaml goc reads is there but cannot be read as settings.
+
+    The file does not parse, does not decode, or holds something other than a
+    mapping. The vendored parser rejects valid YAML outside its subset, a
+    leading `---` and a folded `>` scalar among it. The message names the file,
+    the line where the parser gives one, and the reason. goc reports it rather
+    than running on its defaults, which can reverse what the file sets:
+    `auto_commit: false` would start committing, `closure_on_integration: true`
+    would stop guarding `goc done`, and `goc attest` would find no checks.
+    """
+
+    def __init__(self, path: Path, reason: str):
+        super().__init__(f"{path}: {reason}")
+        self.path = path
+        self.reason = reason
+
+
+def _read_config_file(path: Path) -> dict:
+    """Parse one config.yaml into its settings, or raise `DeckConfigError`.
+
+    The one reader of the file, for `load_deck_config` and the shared-deck
+    opt-in alike. An empty file, or one of comments alone, sets nothing: {}.
+    """
+    try:
+        data = yaml.safe_load(path.read_text())
+    except OSError as exc:
+        raise DeckConfigError(path, f"cannot be read: {exc.strerror or exc}") from exc
+    except ValueError as exc:  # yaml_lite's ParseError, UnicodeDecodeError
+        raise DeckConfigError(path, str(exc)) from exc
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise DeckConfigError(
+            path, f"the file parsed to a {type(data).__name__}, not to key: value settings"
+        )
+    return data
+
+
 def _shared_deck_request(config_root: Path) -> str | None:
     """Name what asks for the shared worktree deck, or None when nothing does.
 
     The GOC_WORKTREE_DECK=shared env var wins without requiring the config to
     exist yet. Otherwise `workflow.worktree_deck: shared` in
-    `config_root/.game-of-cards/config.yaml` does.
+    `config_root/.game-of-cards/config.yaml` does. A config there that cannot
+    be read raises `DeckConfigError`: whether it asks for the shared deck is
+    unknown, and either answer may pick the deck the file does not mean.
     """
     if os.environ.get("GOC_WORKTREE_DECK", "").lower() == "shared":
         return "GOC_WORKTREE_DECK=shared"
     config_path = config_root / ".game-of-cards" / "config.yaml"
     if config_path.exists():
-        try:
-            cfg = yaml.safe_load(config_path.read_text()) or {}
-            if (cfg.get("workflow") or {}).get("worktree_deck") == "shared":
-                return f"worktree_deck: shared in {config_path}"
-        except Exception:
-            pass
+        workflow = _read_config_file(config_path).get("workflow")
+        if isinstance(workflow, dict) and workflow.get("worktree_deck") == "shared":
+            return f"worktree_deck: shared in {config_path}"
     return None
 
 
 def _shared_worktree_deck_root(cwd: Path) -> Path | None:
     """Return the primary working tree root when cwd is in a linked git
     worktree that opted into worktree_deck=shared, else None. The opt-in is
-    read from the primary's config, which governs the deck it holds."""
+    read from the primary's config, which governs the deck it holds; a config
+    there that cannot be read raises `DeckConfigError`."""
     common_root = _detect_worktree_common_root(cwd)
     if common_root is None:
         return None
@@ -202,6 +241,8 @@ def _resolve_project_roots(cwd: Path) -> tuple[Path, Path]:
     there `deck_root` is the primary tree, while the code being worked on is
     the linked worktree's own checkout, so `repo_root` is that tree's top
     level (cwd when git cannot name it). With no deck found, both are cwd.
+    In a linked worktree whose primary config cannot be read, neither root is
+    known, and `DeckConfigError` says why (`_shared_deck_request`).
     """
     shared_root = _shared_worktree_deck_root(cwd)
     if shared_root is not None:
@@ -281,9 +322,25 @@ def _resolve_deck_dir(repo_root: Path) -> Path:
     return canonical
 
 
+def _import_time_project_roots(cwd: Path) -> tuple[Path, Path, DeckConfigError | None]:
+    """`_resolve_project_roots` for the module-level roots, which must not raise.
+
+    They are resolved on import, where an exception would turn every command,
+    `goc --help` included, into a traceback. So when the primary's config
+    cannot be read, the roots fall back to the plain walk, and the error is
+    returned for `cli()`, which refuses every verb on it.
+    """
+    try:
+        repo_root, deck_root = _resolve_project_roots(cwd)
+    except DeckConfigError as exc:
+        walked = _walk_to_deck_root(cwd)
+        return walked, walked, exc
+    return repo_root, deck_root, None
+
+
 # REPO_ROOT: project being managed (consuming repo's root), derived with
 # DECK_ROOT from one walk, so it names the root from any nested directory.
-REPO_ROOT, DECK_ROOT = _resolve_project_roots(Path.cwd())
+REPO_ROOT, DECK_ROOT, _ROOTS_CONFIG_ERROR = _import_time_project_roots(Path.cwd())
 DECK_DIR = _resolve_deck_dir(DECK_ROOT)
 SCHEMA_FILE = PACKAGE_DIR / "schema.yaml"
 GAME_OF_CARDS_CONFIG_FILE = DECK_ROOT / ".game-of-cards" / "config.yaml"
@@ -4863,6 +4920,12 @@ def cli(argv=None):
             file=sys.stderr,
         )
         sys.exit(1)
+    # Before any verb runs, the read views included: whichever verb a broken
+    # config reaches would otherwise run on the defaults, and every verb
+    # resolves its deck through the file in a linked worktree.
+    config_error = _unreadable_config_error()
+    if config_error is not None:
+        refuse_unreadable_config(config_error)
     if _LEGACY_ONLY and args.command not in ("migrate", "install", "upgrade", None):
         print(
             "WARNING: using legacy deck/ location. Run `goc upgrade` to migrate to .game-of-cards/deck/.",
@@ -6414,22 +6477,57 @@ def _git_claim_push_with_retry(card_dir: Path, title: str) -> bool:
 
 
 def load_deck_config() -> dict:
-    # Guard the parsed result, not just its falsy case: a non-mapping
-    # config.yaml (a bare list, a scalar) parses to a list/str with no
-    # `.get`, which would crash every mutating verb via
-    # `auto_commit_enabled()` and `goc validate`/`upgrade` via
-    # `get_skills_source()`. A parse error is likewise coerced to {} so a
-    # malformed config surfaces as "no config" rather than a raw traceback.
-    # Mirrors the isinstance guards in `_resolve_deck_root` and
-    # `_load_consuming_repo_tags`.
+    """Return the deck's settings: `.game-of-cards/config.yaml`, else the
+    legacy `.claude/config.yaml`, else an empty closure-check config.
+
+    A file that is there but cannot be read raises `DeckConfigError`, naming
+    the file, the line and the reason. It is never read as "no config": each
+    caller then applies its own default, and those defaults can reverse the
+    file — `auto_commit: false` starts committing, `closure_on_integration:
+    true` stops guarding `goc done`, and attest finds no checks, all without a
+    word (`unparseable-config-yaml-is-silently-ignored-and-auto-commit-turns-back-on`).
+    A non-mapping file raises too, rather than returning a list or str that
+    crashes every caller's `.get()`. `cli()` refuses before any verb runs, so
+    the CLI shows the error and never a traceback (`_unreadable_config_error`).
+    """
     for path in (GAME_OF_CARDS_CONFIG_FILE, LEGACY_DECK_CONFIG_FILE):
         if path.exists():
-            try:
-                data = yaml.safe_load(path.read_text())
-            except Exception:
-                return {}
-            return data if isinstance(data, dict) else {}
+            return _read_config_file(path)
     return {"layer_2_project_dod": [], "layer_3_goc_dod": []}
+
+
+def _unreadable_config_error() -> DeckConfigError | None:
+    """The config.yaml this run reads but cannot, or None when it reads them all.
+
+    Two files can govern a run: the deck root's own (`load_deck_config`) and,
+    in a linked worktree, the primary's, which decides `worktree_deck: shared`
+    when the roots are resolved on import (`_ROOTS_CONFIG_ERROR`).
+    """
+    if _ROOTS_CONFIG_ERROR is not None:
+        return _ROOTS_CONFIG_ERROR
+    try:
+        load_deck_config()
+    except DeckConfigError as exc:
+        return exc
+    return None
+
+
+def refuse_unreadable_config(exc: DeckConfigError) -> None:
+    """Exit 2 naming the config.yaml goc cannot read: file, line, reason.
+
+    `cli()` calls this before any verb runs. A mutating verb reads
+    `auto_commit` only after its write, so failing there would leave the card
+    changed on disk and uncommitted. The console script calls it as well, for
+    `goc install` / `goc upgrade`, which do not pass through `cli()`.
+    """
+    print(
+        f"ERROR: {exc}\n"
+        "goc refuses to run on its defaults in place of this file: they could reverse "
+        "what it sets (auto_commit, claim_push, closure_on_integration, worktree_deck, "
+        "skills_source, the attest checks). Fix the file and re-run.",
+        file=sys.stderr,
+    )
+    sys.exit(2)
 
 
 SKILLS_SOURCE_VALUES = ("plugin", "vendored", "auto")
@@ -6441,7 +6539,8 @@ def get_skills_source() -> str:
 
     Reads `.game-of-cards/config.yaml` (or the legacy `.claude/config.yaml`).
     Invalid values fall back to 'auto' silently — the config is meant to be
-    forward-compatible.
+    forward-compatible. A file that cannot be read is no value at all, and
+    raises `DeckConfigError` (`load_deck_config`).
     """
     value = load_deck_config().get("skills_source")
     if isinstance(value, str):

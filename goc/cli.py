@@ -12,6 +12,7 @@ from __future__ import annotations
 import signal
 import sys
 
+from goc.engine import DeckConfigError, refuse_unreadable_config
 from goc.engine import cli as engine_cli
 from goc.install import (
     BRIEFING_TARGET_HELP,
@@ -43,8 +44,17 @@ def main() -> None:
     except (AttributeError, ValueError):
         pass
 
-    argv = sys.argv[1:]
+    try:
+        _route(sys.argv[1:])
+    except DeckConfigError as exc:
+        # `cli()` refuses before any engine verb runs; this catches the reads
+        # outside it, `goc upgrade`'s `skills_source` lookup above all, so an
+        # unreadable config.yaml is named, never a traceback.
+        refuse_unreadable_config(exc)
 
+
+def _route(argv: list[str]) -> None:
+    """Send argv to the install verbs or the engine parser."""
     # --version / -V is registered as an argparse action on the engine
     # parser (see goc.engine._build_parser), so it works at any top-level
     # position and is listed in `goc --help`. It is handled inside

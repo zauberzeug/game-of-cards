@@ -245,7 +245,13 @@ class HookProjectDirWalkTest(_Fixture):
 
     def test_hook_config_reading_agrees_with_the_engine(self) -> None:
         """The hooks read `workflow.worktree_deck` without yaml_lite. Pin their
-        reading to the engine's over the shapes the opt-in can take."""
+        reading to the engine's over the shapes the opt-in can take.
+
+        A config yaml_lite rejects (UNREADABLE) is no answer for the engine: it
+        raises `DeckConfigError`, and `cli()` refuses to run on it. The hooks
+        must not fail, so they read it as no shared deck. That is the deck the
+        engine falls back to on import, where it cannot raise."""
+        unreadable = "unreadable"
         template_file = ROOT / "goc" / "templates" / "game_of_cards" / "config.yaml"
         template = template_file.read_text(encoding="utf-8")
         uncommented = template.replace("  # worktree_deck: shared", "  worktree_deck: shared", 1)
@@ -270,10 +276,11 @@ class HookProjectDirWalkTest(_Fixture):
             "under another key": ("hooks:\n  worktree_deck: shared\n", False),
             "under a longer key": ("workflows:\n  worktree_deck: shared\n", False),
             "nested deeper": ("workflow:\n  nested:\n    worktree_deck: shared\n", False),
-            "second workflow block": (template + "workflow:\n  worktree_deck: shared\n", False),
+            "second workflow block": (
+                template + "workflow:\n  worktree_deck: shared\n", unreadable),
             "repeated key": (
-                "workflow:\n  worktree_deck: shared\n  worktree_deck: shared\n", False),
-            "tab indentation": ("workflow:\n\tworktree_deck: shared\n", False),
+                "workflow:\n  worktree_deck: shared\n  worktree_deck: shared\n", unreadable),
+            "tab indentation": ("workflow:\n\tworktree_deck: shared\n", unreadable),
         }
         # Every reader is told cwd sits in a linked worktree of `primary`, so
         # the config text alone decides.
@@ -290,9 +297,14 @@ class HookProjectDirWalkTest(_Fixture):
             os.environ.pop("GOC_WORKTREE_DECK", None)
             for case, (text, shared) in configs.items():
                 config.write_text(text, encoding="utf-8")
-                engine_root = shared_root(engine)
-                self.assertEqual(primary if shared else None, engine_root,
-                                 msg=f"fixture drift: {case}")
+                if shared == unreadable:
+                    with self.assertRaises(engine.DeckConfigError, msg=f"fixture drift: {case}"):
+                        shared_root(engine)
+                    engine_root = None
+                else:
+                    engine_root = shared_root(engine)
+                    self.assertEqual(primary if shared else None, engine_root,
+                                     msg=f"fixture drift: {case}")
                 for name, hook in hooks.items():
                     with self.subTest(hook=name, case=case):
                         self.assertEqual(engine_root, shared_root(hook))

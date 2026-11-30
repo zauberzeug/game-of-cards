@@ -11,3 +11,24 @@ Verdict: not verified (no reproducer) — needs a human re-read. Re-anchored
 `isinstance(_, dict)` guards; site #2's probe now lives in
 `_shared_worktree_deck_root` and still calls `.get` on an unchecked result.
 Gate unchanged.
+
+## 2026-11-30T05:03:58Z — Staleness re-check
+
+Code moved under sites #1 and #2 in the commit that closes
+[unparseable-config-yaml-is-silently-ignored-and-auto-commit-turns-back-on](../unparseable-config-yaml-is-silently-ignored-and-auto-commit-turns-back-on/).
+Both config.yaml readers now go through one reader, `_read_config_file`
+in `goc/engine.py`. It rejects the wrong shape at the source: a file that
+does not parse, or does not parse to a mapping, raises `DeckConfigError`
+naming the file. Neither a warning nor a coercion to `{}`, and `goc`
+refuses every verb on it with exit 2.
+- Site #1 `load_deck_config`: no longer coerces a non-mapping file to `{}`.
+  It raises the same error.
+- Site #2, the shared-deck probe, now `_shared_deck_request`: the
+  top-level shape is checked by the reader, and the `workflow` value by an
+  `isinstance(_, dict)` guard. No `.get` runs on an unchecked result.
+- Site #3, the canonical-tags fenced-YAML loader: untouched.
+
+This settles nothing for the family beyond config.yaml: JSON settings and
+the canonical-tags blocks still follow their per-site guards. Reproducer:
+none. Verdict: two of the three outstanding sites changed shape; the
+A/B/C pick still needs a human re-read. Gate unchanged.
