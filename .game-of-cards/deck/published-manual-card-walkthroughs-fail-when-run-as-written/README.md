@@ -1,7 +1,7 @@
 ---
 title: published-manual-card-walkthroughs-fail-when-run-as-written
 summary: "Four published pages walk a human through goc commands the CLI refuses: ABOUT.md's `goc new \"card title\"` fails the title rule (an example a closed card removed from README.md but missed once it had moved), and the new → claim → close blocks in CONTRIBUTING.md, goc.md and site/llms.txt stall twice on the card `goc new` scaffolds — the claim refuses its missing summary, the close its default decision gate, and no page mentions either. Both refusals arrived with engine fixes (2026-05-30, 2026-10-06) that swept no walkthrough, and no test runs the documented commands."
-status: open
+status: active
 stage: null
 contribution: high
 created: "2026-11-30T00:56:24Z"
@@ -18,6 +18,7 @@ definition_of_done: |
   - [ ] MECHANICAL: `goc new` run without `--summary` ends with a hint that names the `summary:` line the claim and `goc publish` refuse without
   - [ ] TDD: a test under `tests/` extracts the commands from the published pages (not a restated copy) and runs them in a scratch deck; fed the pre-fix pages verbatim, it reports all seven refusals
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass
+worker: {who: "claude[bot]", where: main}
 ---
 
 # Published manual card walkthroughs fail when run as written
