@@ -1,7 +1,7 @@
 ---
 title: unparseable-config-yaml-is-silently-ignored-and-auto-commit-turns-back-on
 summary: "load_deck_config() turns any parse failure of .game-of-cards/config.yaml into {} without a word, so a file the vendored parser rejects (a leading --- marker, a folded > scalar — both valid YAML) silently restores every default: auto_commit: false starts committing, closure_on_integration: true is switched off, and goc attest reports that no closure checks are configured. UNVERIFIED: a hunter reproduced it in a scratch deck; no reproduce.py yet."
-status: open
+status: active
 stage: null
 contribution: high
 created: "2026-11-30T01:05:56Z"
@@ -14,6 +14,7 @@ definition_of_done: |
   - [ ] TDD: reproduce.py writes the shipped config template with a leading `---` and `workflow.auto_commit: false` into a scratch git deck, then shows `load_deck_config()` returning `{}`, `goc status <t> active` committing, and `goc attest` reporting empty check lists. It exits 1 before the fix (drop `unverified` then), or the recipe disproves the hypothesis and the card flips to `disproved`.
   - [ ] TDD: a config.yaml the parser rejects is reported (file, line, reason) instead of being replaced by defaults, on every verb whose behaviour it changes (auto-commit, closure_on_integration, attest, worktree_deck)
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass
+worker: {who: "claude[bot]", where: main}
 ---
 
 # An unparseable config.yaml is silently ignored and auto-commit turns back on
