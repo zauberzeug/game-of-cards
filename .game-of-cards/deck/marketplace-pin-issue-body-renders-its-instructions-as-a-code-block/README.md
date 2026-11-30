@@ -1,6 +1,6 @@
 ---
 title: marketplace-pin-issue-body-renders-its-instructions-as-a-code-block
-summary: "The Marketplace Pin Check workflow builds its tracking-issue body as a double-quoted shell string whose continuation lines carry the YAML block's own 10-space indent, so everything after the first paragraph is indented four or more spaces and renders as one Markdown code block. The re-pin instructions, the submission URL and the workflow-run link all arrive as unclickable monospace source text on the only artifact the workflow exists to produce."
+summary: "REFUTED on re-check (2026-11-30): the claim was that the Marketplace Pin Check workflow's tracking-issue body keeps the YAML block's 10-space indent on its continuation lines and so renders as a Markdown code block. YAML strips a literal block scalar's indentation before the shell runs, and issue #8, the body the workflow actually wrote (last on 2026-11-28), has no indented line. Left at its session gate for a human to retire as disproved."
 status: open
 stage: null
 contribution: low
@@ -23,18 +23,23 @@ definition_of_done: |
 ---
 # marketplace-pin-issue-body-renders-its-instructions-as-a-code-block
 
-## Status: unverified — parked by an audit round without a rendering check
+## Status: refuted on re-check — waiting for a human to retire it
 
-The shell expansion below is observed. What is *inferred* is how GitHub
-renders the result: CommonMark turns a run of lines indented four or more
-spaces after a blank line into an indented code block, and nothing about
-this body escapes that rule. Nobody has looked at a rendered issue. The
-`unverified` tag stays until someone does.
+Checked on 2026-11-30 (see `log.md`) against the workflow's own output,
+issue #8, and the claim does not hold: every line of that body starts at
+column 0, so the guidance renders as prose. The expansion under
+§ Hypothesis copies the step's lines as they sit in the file. But the
+`run: |` value is a YAML literal block scalar, and YAML removes the
+block's content indentation before the shell ever sees the script. The
+indentation that section quotes never reaches the issue.
 
-Surfaced by this audit round's own static sweep of `.github/workflows/`
-(no subagent involved) while checking a different workflow defect; not
-followed further because the fix cannot be landed by an agent (see below)
-and the primary finding of the round was elsewhere.
+The card stays open only because its `session` gate keeps an agent from
+closing it. A human retires it with `goc decide`, then `disproved`. The
+sibling card named under § Why an agent cannot land the fix is a separate
+defect and still needs its push.
+
+Surfaced by an audit round's own static sweep of `.github/workflows/`
+(no subagent involved) while checking a different workflow defect.
 
 ## Location
 

@@ -1,6 +1,6 @@
 ---
 title: goc-done-single-skips-log-md-attestation-while-bundle-emits-one
-summary: "`_cmd_done_bundle` writes a `## Closure verification … — bundled` attestation block AND a `## … — Closure (bundled)` entry to each member card's `log.md`; `_cmd_done` (single) writes nothing. So a card closed singly has no in-card record of closure, while a card closed as part of a bundle has a full attestation table — an asymmetry between two near-twin code paths that both satisfy the same DoD gate. Unverified: may be intentional design (bundle has structured payload — the co-closing-members set — single does not), but worth a decision before the docs documenting `goc attest` diverge further from observable behaviour."
+summary: "`_cmd_done_bundle` writes a `## Closure verification … — bundled` attestation block and a `## … — Closure (bundled)` entry into each member card's `log.md`; `_cmd_done` (single) writes nothing there. Re-checked 2026-11-30: this is documented intent, not drift — finish-card's Bundled closures section has used `--bundle` in place of per-card `goc attest` + `goc done` since 2026-05-29, the day before filing, and a single close gets both records from finish-card Steps 4-5. Left at its decision gate for a human to retire as disproved."
 status: open
 stage: null
 contribution: low
@@ -22,7 +22,7 @@ definition_of_done: |
 
 - `_cmd_done` at `goc/engine.py:5620-5690` — flips status to `done`,
   sets `closed_at`, prints to stdout. No `log.md` mutation.
-- `_cmd_done_bundle` at `goc/engine.py:4939-4947` — for each bundled
+- `_cmd_done_bundle` at `goc/engine.py:5782-5790` — for each bundled
   member, unconditionally appends `attestation_block + closure_entry`
   to that member's `log.md` (the attestation block is the same shape
   `goc attest` writes; the closure entry is a `## <ts> — Closure
@@ -48,7 +48,7 @@ Two near-twin closure paths emit different in-card records. Pick one:
    explicit `goc attest` invocation if the user wants an in-card
    attestation record; bundle stops doing it implicitly.
 
-## Why deferred (unverified)
+## Why deferred (unverified), and what the re-check found
 
 The closely-related disproved card
 [state-flip-verbs-skip-log-md-entry](../state-flip-verbs-skip-log-md-entry/)
@@ -59,11 +59,16 @@ which IS structured payload, while single done has nothing extra to
 record.
 
 But bundle also writes the attestation table (the same shape
-`goc attest` writes as a separate verb), which is what makes the
+`goc attest` writes as a separate verb), which is what made the
 asymmetry feel like more than just "bundle records a list of peers."
-A card closed singly requires the user to run `goc attest` first if
-they want an in-card attestation; a card closed in a bundle gets one
-for free.
+
+Re-checked 2026-11-30 (`log.md`): that attestation is documented intent.
+`finish-card/reference.md` § Bundled closures has said since 2026-05-29,
+the day before this card was filed, that `--bundle` writes both records
+and is used in place of per-card `goc attest` + `goc done`. A card closed
+singly gets the same two records from finish-card Step 4 (the closer's
+`## <ts> — Closure` entry) and Step 5 (`goc attest`). Option (1) is the
+shipped state; what remains is a human retiring the card.
 
 ## Falsification recipe
 

@@ -183,3 +183,26 @@ moved, so its as-filed anchor text is all still in HEAD — the scan reported 0
 candidates over 373 as-filed anchors that day. A park whose subject is deck
 data goes stale when another card changes, which no `git log` of a source
 file records.
+
+## 2026-11-30T02:15:00Z — Instances connected: two unverified parks false or answered at filing
+
+The 2026-11-30 refine-deck pass found two more content-stale parks. Both
+came through the 90-day unverified decay, not the as-filed anchor scan,
+which reported 0 candidates over 372 anchors that day:
+
+- `marketplace-pin-issue-body-renders-its-instructions-as-a-code-block`
+  (`session`, filed 2026-08-31). Its premise was false at filing: YAML
+  strips the `run: |` block's indentation before the shell runs, and
+  issue #8, which the workflow has written since 2026-07-06, has no
+  indented line.
+- `goc-done-single-skips-log-md-attestation-while-bundle-emits-one`
+  (`decision`, filed 2026-05-30). The intent question it parks on was
+  answered by the finish-card docs (0c1421a8) a day before filing.
+
+Both now carry a `## Staleness re-check` entry, gates unchanged. Neither
+had a cite that stopped resolving, so no anchor scan could see them, the
+same blind spot as the 2026-10-17 instance. What reached them was a forced
+content re-read on a clock, and only `unverified`-tagged parks get one.
+The same pass found that the decay category's `disproved` flip is refused
+on gated parks, filed as
+`refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards`.
