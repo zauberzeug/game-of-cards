@@ -1,7 +1,7 @@
 ---
 title: closure-on-integration-checks-the-primary-checkout-not-the-worktree-being-closed
 summary: "Under worktree_deck: shared, goc done runs git merge-base --is-ancestor HEAD origin/main in DECK_ROOT, the primary working tree, while the work being closed lives in the linked worktree (REPO_ROOT). Unmerged worktree work therefore closes, and integrated work is refused whenever the primary carries an unpushed commit. UNVERIFIED: a hunter reproduced both directions with scratch remotes; no reproduce.py yet."
-status: open
+status: active
 stage: null
 contribution: medium
 created: "2026-11-30T01:05:56Z"
@@ -14,6 +14,7 @@ definition_of_done: |
   - [ ] TDD: reproduce.py builds a bare origin, a primary checkout on `main` and a linked worktree on a feature branch under `worktree_deck: shared`. It shows `goc done` in the worktree closing unmerged work, and refusing integrated work while the primary holds an unpushed commit. It exits 1 before the fix (drop `unverified` then), or the recipe disproves it and the card flips to `disproved`.
   - [ ] TDD: under shared mode the reachability check tests the worktree's HEAD (`REPO_ROOT`), the tree attest's automated checks already run in
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass
+worker: {who: "claude[bot]", where: main}
 ---
 
 # closure_on_integration checks the primary checkout, not the worktree being closed
