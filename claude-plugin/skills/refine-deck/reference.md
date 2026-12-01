@@ -355,6 +355,46 @@ is stale by CONTENT while every cite still resolves, or a premise that
 was already false the day the card was filed. A cite whose path matches
 no file of the filing commit is skipped, not reported.
 
+## Gated refutations
+
+Two categories end at a `disproved` flip: § Stale unverified parks, for
+a park its falsifying recipe refutes or three rounds failed to
+reproduce, and § Stale-open cards, for a card whose evidence has
+rotted away. The flip is for `human_gate: none` cards only. On a gated
+card `goc status <title> disproved` exits 2, writes nothing, and names
+`goc decide` as the way through. That verb is the human's: an agent
+that recorded its own decision to clear the gate would be lowering a
+human gate to tidy the board, which § Stale-parks scan rules out for
+`superseded` on the same grounds. Gated is the usual case, not the
+edge: `goc new` files at `decision` unless the filer passes `--gate`,
+so on a deck that keeps the default, most parks and most long-quiet
+open cards carry a gate.
+
+A gated card whose evidence would justify the flip gets the
+disposition § Stale-parks scan gives a park that no longer reproduces:
+
+1. **Record.** Append a `## <ts> — Staleness re-check` entry to its
+   `log.md`: what you ran or read, what it returned, and the verdict —
+   `refuted`, `three rounds without reproduction` or `evidence
+   rotted`, each followed by `— left at its gate for a human to
+   retire`. The heading is the marker § Stale-parks scan skips on.
+2. **Correct the dashboard.** Rewrite in place every claim the
+   evidence falsifies, the `summary:` first, and say there that the
+   card is refuted and waits for a human to retire it. `goc triage`
+   previews a card's `## Decision required` section instead of its
+   summary when it has one, so open that section with the same line;
+   leave its options as filed.
+3. **Leave the gate and the tags.** Dropping `unverified` reads as
+   promotion, the opposite verdict.
+4. **Report.** Name the card in the Step 4 output for a human to
+   retire: `goc decide` to record the call, then `goc status <title>
+   disproved`.
+
+A later pass that finds a `left at its gate` verdict on a card still
+open does not re-run the evidence. The corrected summary and the line
+opening `## Decision required` are the standing notice, wherever the
+human reads the deck.
+
 ## Citation anchor check
 
 **Why the bounds test does not work.** `line ≤ EOF` asks whether a
@@ -807,7 +847,8 @@ nice-to-have, not load-bearing.
 ## Example Step 4 output
 
 ```
-heuristic-driven-eta: tags=[unverified] created 2026-01-15 (107d) → Skill(advance-card) → disproved (3 rounds without reproduction)
+heuristic-driven-eta: tags=[unverified] gate=none created 2026-01-15 (107d) → Skill(advance-card) → disproved (3 rounds without reproduction)
+flaky-retry-window: tags=[unverified] gate=decision created 2026-01-02 (120d), recipe refutes it → Staleness re-check entry, summary corrected, gate and tags kept → for a human to retire
 auth-cookie-expires-too-soon: body cites auth/cookie.ts:84 (file ends at L72) → updated citation to auth/cookie.ts:67
 schultz-eligibility-trace-doc-drift: missing summary → wrote ≤3-sentence summary into frontmatter
 operating-amplitude-followup-12: tag=plasticity but no plasticity-class predicate fires → reported (tag kept; disposition is a reader's call)

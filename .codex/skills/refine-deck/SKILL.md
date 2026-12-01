@@ -116,6 +116,11 @@ candidates. Options:
 - **Keep parked.** Add a one-line note in `log.md` explaining why
   this round didn't have the budget; the 90-day clock resets.
 
+Both `disproved` exits need `human_gate: none`. Never flip a gated
+card: append the `## <ts> — Staleness re-check` entry, rewrite what
+it falsifies in place, keep gate and tags, and name it in Step 4 for
+a human to retire (`reference.md` § Gated refutations).
+
 ### Stale-open cards (no log activity)
 
 !`b=.claude/skills/_goc-bootstrap.sh; if [ -f $b ]; then sh $b --status open --json; else goc --status open --json; fi 2>&1 | head -100`
@@ -128,7 +133,9 @@ decide if the lead is still real, and either:
   loop iteration).
 - Escalate the gate from `none` to `decision` if blocking on a
   framing question.
-- Flip to `disproved` if the original evidence has rotted away.
+- Flip to `disproved` if the original evidence has rotted away. A
+  gated card (`human_gate` ≠ `none`) gets the `Staleness re-check`
+  entry above instead.
 
 ### Stale parks (gated cards)
 

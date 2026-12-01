@@ -1,29 +1,29 @@
 ---
 title: refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards
-summary: "Skill(refine-deck) prescribes a disproved flip in two categories — for a refuted or thrice-unreproduced park in its 90-day unverified decay, and for a stale-open card whose evidence rotted — but goc status <t> disproved refuses every card whose human_gate is not none and tells the caller to lower the gate with goc decide, the human's verb, which the skill's own stale-parks category forbids an agent to use. Five of the eight live unverified parks and 83 of the 86 stale-open cards are gated (the CLI default gate is decision), and the 2026-11-30 pass refuted two gated parks with no written disposition for either. Both categories need the gated-card branch the stale-parks category already has: record the evidence, leave the gate, and name the card for a human to retire."
-status: active
+summary: "RESOLVED (2026-12-01): Skill(refine-deck) prescribed a `disproved` flip in two categories — a refuted or thrice-unreproduced park in its 90-day unverified decay, and a stale-open card whose evidence rotted — that the engine refuses on every card whose human_gate is not none, while its refusal points at `goc decide`, the human's verb. Both categories now say the flip needs `human_gate: none` and give a gated card the stale-parks disposition instead: a Staleness re-check entry, falsified claims rewritten in place, gate and tags kept, and the card named for a human to retire, with the long form in reference.md § Gated refutations. tests/test_refine_deck_gated_refutations.py pins the branch in every Step 2 category that prescribes the flip."
+status: done
 stage: null
 contribution: medium
 created: "2026-11-30T02:03:57Z"
-closed_at: null
+closed_at: "2026-12-01T04:50:58Z"
 human_gate: none
 advances:
   - doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them
 advanced_by: []
 tags: [bug, documentation]
 definition_of_done: |
-  - [ ] TDD: `reproduce.py` exits zero — the `### Stale unverified parks` and `### Stale-open cards` sections of the shipped skill both speak of gated cards.
-  - [ ] MECHANICAL: both categories gain a gated-card branch. Where the evidence would justify `disproved` (refuted, three failed rounds, or rotted evidence), a card whose `human_gate` is not `none` gets a `## <ts> — Staleness re-check` entry with the evidence and verdict, its falsified dashboard claims rewritten in place, gate and tags left unchanged, and a Step 4 report line naming it for a human to retire. The plain `disproved` flip stays for `human_gate: none` cards. Edited in `goc/templates/skills/refine-deck/`, long form in `reference.md` if `SKILL.md` has no room.
-  - [ ] TDD: a regression test pins the branch in the shipped skill text — each category that prescribes `disproved` names the gate, prescribes the re-check entry for a gated card, and never sends an agent to `goc decide` — so a later edit cannot drop it silently.
-  - [ ] MECHANICAL: mirrors re-synced (`python scripts/sync_plugin_assets.py --check` clean) and the OpenClaw port re-run (`python3 scripts/port_skills_to_openclaw.py --check` clean); `tests/test_skill_body_size.py` passes, with any cap raise recorded in its comment block like the earlier ones.
-  - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
-  - [ ] PROCESS: `uv run goc validate` clean; `uv run python -m unittest discover -s tests` green.
+  - [x] TDD: `reproduce.py` exits zero — the `### Stale unverified parks` and `### Stale-open cards` sections of the shipped skill both speak of gated cards.
+  - [x] MECHANICAL: both categories gain a gated-card branch. Where the evidence would justify `disproved` (refuted, three failed rounds, or rotted evidence), a card whose `human_gate` is not `none` gets a `## <ts> — Staleness re-check` entry with the evidence and verdict, its falsified dashboard claims rewritten in place, gate and tags left unchanged, and a Step 4 report line naming it for a human to retire. The plain `disproved` flip stays for `human_gate: none` cards. Edited in `goc/templates/skills/refine-deck/`, long form in `reference.md` if `SKILL.md` has no room.
+  - [x] TDD: a regression test pins the branch in the shipped skill text — each category that prescribes `disproved` names the gate, prescribes the re-check entry for a gated card, and never sends an agent to `goc decide` — so a later edit cannot drop it silently.
+  - [x] MECHANICAL: mirrors re-synced (`python scripts/sync_plugin_assets.py --check` clean) and the OpenClaw port re-run (`python3 scripts/port_skills_to_openclaw.py --check` clean); `tests/test_skill_body_size.py` passes, with any cap raise recorded in its comment block like the earlier ones.
+  - [x] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
+  - [x] PROCESS: `uv run goc validate` clean; `uv run python -m unittest discover -s tests` green.
 worker: {who: "claude[bot]", where: main}
 ---
 
 # Refine-deck prescribes `disproved` flips the engine refuses on gated cards
 
-## Location
+## Location (as filed, on `21a63f07`)
 
 - `goc/templates/skills/refine-deck/SKILL.md:90-97` — § Stale unverified
   parks: the "Retry the falsifying recipe" and "Demote to disproved" options.
@@ -37,7 +37,7 @@ worker: {who: "claude[bot]", where: main}
   gated card.
 - `goc/schema.yaml:27` — `human_gate_default: decision`.
 
-## What's broken
+## What was broken
 
 The 90-day decay category in `Skill(refine-deck)` offers three options for an
 unverified park, and two of them end at `disproved`:
@@ -108,6 +108,12 @@ in: an unverified park is filed through `goc new`, whose default gate is
 is gated more heavily still: the 2026-11-30 pass counted 86 open cards with
 no `log.md` entry in 60 days, 83 of them at `decision` or `session`.
 
+After the fix, on 2026-12-01, `reproduce.py` exits 0: both sections report
+`speaks of gated cards (human_gate / gated): True`. Its engine half is
+unchanged, as it should be: the gated flip still exits 2 and writes
+nothing, which is the behavior the branch exists for. The deck then held
+six live unverified parks, five of them gated.
+
 The 2026-11-30 refine-deck pass hit the gap on both parks past the 90-day
 line, and refuted both on evidence.
 [marketplace-pin-issue-body-renders-its-instructions-as-a-code-block](../marketplace-pin-issue-body-renders-its-instructions-as-a-code-block/)
@@ -132,33 +138,48 @@ gate and tags unchanged, and each card named for a human to retire.
   a gated card, and it resets the 90-day clock. A refuted park can cycle through
   re-checks indefinitely, still advertising a defect nobody believes in.
 
-## Fix
+## Fix (applied)
 
-Give `### Stale unverified parks` and `### Stale-open cards` the gated-card
-branch the stale-parks category already has. Wherever the evidence would
-justify `disproved` — refuted, three failed rounds, or rotted evidence — a
-card whose `human_gate` is not `none` is not flipped. Instead:
+Both categories carry the gated-card branch the stale-parks category
+already had, and the plain `disproved` flip stays for `human_gate: none`
+cards. Edited in `goc/templates/skills/refine-deck/`, mirrors re-synced and
+the OpenClaw port re-run:
 
-1. Append a `## <ts> — Staleness re-check` entry to its `log.md` with the
-   evidence and the verdict. The heading is the marker the stale-parks scan
-   skips on, so the card does not resurface in every pass.
-2. Rewrite any dashboard claim the evidence falsifies, in place.
-3. Leave the gate and the tags alone.
-4. Name the card in the Step 4 report for a human to retire with
-   `goc decide`, then `disproved`.
+- `### Stale unverified parks` gained a paragraph after its three options.
+  Both `disproved` exits need `human_gate: none`. A gated card is never
+  flipped: it gets the `## <ts> — Staleness re-check` entry, has what the
+  evidence falsifies rewritten in place, keeps its gate and tags, and is
+  named in Step 4 for a human to retire, routed to `reference.md`
+  § Gated refutations.
+- The flip bullet of `### Stale-open cards (no log activity)` now sends a
+  gated card (`human_gate` ≠ `none`) to the same entry.
+- `reference.md` § Gated refutations sits directly after § Stale-parks scan,
+  whose "No longer reproduces" branch it mirrors. It carries the long form:
+  why the flip is refused and why `goc decide` is the human's verb, the
+  four-part disposition (record, correct the dashboard, leave gate and tags,
+  report), the three verdict lines, and two details the filing did not
+  name. `goc triage` previews a card's `## Decision required` section
+  instead of its summary when it has one, so that section opens with the
+  same refutation line, its options left as filed. A later pass that finds
+  a card already left at its gate does not re-run the evidence.
+  § Example Step 4 output gained a gated line beside the ungated one.
+- Neither category names `goc decide`; the reference names it only as the
+  human's step.
 
-Keep the plain `disproved` flip for `human_gate: none` cards. Edit the
-template under `goc/templates/skills/refine-deck/`, never a mirror. The
-skill body has 60 bytes of headroom (16,440 of the 16,500 that
-`tests/test_skill_body_size.py` allows), so the long form belongs in
-`reference.md` next to the "No longer reproduces" branch it mirrors, with one
-routed line in the section. If even that line does not fit, the cap is raised
-the way its thirteen earlier raises were, with this card named in the
-comment.
+`tests/test_refine_deck_gated_refutations.py` pins the branch. Every Step 2
+category that prescribes `disproved` must name `human_gate`, prescribe the
+`Staleness re-check` entry and never name `goc decide`; the category's
+pointer must resolve; the long form must state the disposition; the engine
+must still refuse the gated flip and perform the ungated one; and a fixture
+of the pre-fix text, plus a wrong fix that follows the refusal into
+`goc decide`, proves the predicate fires. Against the pre-fix tree the file
+fails four of its eight tests.
 
-Out of scope: the engine's refusal text. Its `goc decide` hint is right for
-the human operator it addresses, and once both categories name the gate no
-skill path sends an agent into the refusal.
+The core grew by 358 bytes against 60 bytes of headroom, so
+`tests/test_skill_body_size.py` raised refine-deck's cap from 16,500 to
+16,900, the fourteenth raise recorded in its comment block. The engine's
+refusal text is unchanged, as scoped: its `goc decide` hint is right for
+the human operator it addresses.
 
 ## Related
 

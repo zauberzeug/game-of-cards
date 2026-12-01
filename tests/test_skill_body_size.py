@@ -258,6 +258,23 @@ def taxed_size(path: Path) -> int:
 # has to sit on the line an author writes the evidence from: a pointer is
 # followed only by a reader who already suspects a rule. The skill had 1 byte
 # of headroom, so no addition of any size would have fit.
+#
+# refine-deck was raised a fourteenth time on 2026-12-01 by the card
+# `refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards`:
+# two Step 2 categories, the 90-day unverified decay and the stale-open survey,
+# prescribed a `disproved` flip that the engine has refused since 2026-05-30 on
+# every card whose `human_gate` is not `none`, and `goc new` files at
+# `decision` by default (measured 2026-11-30: 5 of 8 live unverified parks and
+# 83 of 86 stale-open cards gated; that day's pass refuted two gated parks and
+# had to borrow a disposition from the stale-parks category by analogy). What
+# stayed in the core is the rule, in each category: the flip needs
+# `human_gate: none`, and a gated card gets the Staleness re-check entry, keeps
+# its gate and tags, and is named for a human to retire. The four-part
+# disposition, the triage-preview note and the verdict lines went to the
+# reference sibling. A pointer alone fails here because the symptom points the
+# wrong way: a pass that tries the flip meets an error naming `goc decide`, so
+# the only remedy in front of it is the one it must not take. The skill had 60
+# bytes of headroom.
 BODY_CAPS = {
     "create-card": 10_600,
     "finish-card": 10_500,
@@ -267,7 +284,7 @@ BODY_CAPS = {
     "pull-card": 10_000,
     "card-schema": 12_800,
     "deck": 10_100,
-    "refine-deck": 16_500,
+    "refine-deck": 16_900,
     "kickoff": 11_000,
     "audit-deck": 10_000,
 }
