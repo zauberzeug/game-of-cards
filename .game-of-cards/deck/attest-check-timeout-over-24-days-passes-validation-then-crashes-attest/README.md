@@ -1,7 +1,7 @@
 ---
 title: attest-check-timeout-over-24-days-passes-validation-then-crashes-attest
 summary: "goc attest accepts any timeout_seconds up to threading.TIMEOUT_MAX (about 9.2e9 s), but subprocess.run with captured output on Linux/macOS overflows above 2147483 s, so values in between pass the guard and crash attest with an OverflowError traceback, writing nothing. A closed card's DoD promised overflowing values fail as a clear check result. UNVERIFIED: the overflow is confirmed in isolation; no reproduce.py yet."
-status: open
+status: active
 stage: null
 contribution: low
 created: "2026-11-30T01:05:56Z"
@@ -14,6 +14,7 @@ definition_of_done: |
   - [ ] TDD: reproduce.py configures an automated `layer_2_project_dod` check with `timeout_seconds: 2147484` and shows `goc attest` dying with an `OverflowError` traceback and an unchanged log.md. It exits 1 before the fix (drop `unverified` then), or the recipe disproves it and the card flips to `disproved`.
   - [ ] TDD: every `timeout_seconds` the guard accepts reaches `subprocess.run` without raising, and a value the platform cannot represent fails as a clear check result, as the closed card's DoD promised
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass
+worker: {who: "claude[bot]", where: main}
 ---
 
 # attest accepts check timeouts over 24 days, then crashes on them
