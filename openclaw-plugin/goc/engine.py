@@ -6310,6 +6310,15 @@ def _enforce_closure_on_integration_or_exit(title: str) -> None:
     Multi-team policy: a card cannot transition to `done` until its work is
     integrated to the canonical branch — `done` must mean "visible to every
     participant", not just "locally DoD-complete". Opt-in; default off.
+
+    The HEAD tested is `REPO_ROOT`'s, the checkout holding the work being
+    closed, where attest's automated checks run too. It differs from
+    `DECK_ROOT` only under `worktree_deck: shared`, where the deck sits in the
+    primary working tree but the work in the linked worktree goc runs from.
+    Testing the primary's HEAD there closed unmerged worktree work, and refused
+    integrated work whenever the primary held an unpushed commit (an
+    auto-committed claim). Refs are shared between worktrees, so the fetch
+    updates the same `origin/main` from either tree.
     """
     config = load_deck_config()
     workflow = config.get("workflow") or {}
@@ -6317,7 +6326,7 @@ def _enforce_closure_on_integration_or_exit(title: str) -> None:
         return
     if not _deck_is_git_tracked():
         return
-    git_cwd = str(DECK_ROOT)
+    git_cwd = str(REPO_ROOT)
     fetch = subprocess.run(
         ["git", "fetch", "--quiet", "origin", "main"],
         capture_output=True,
