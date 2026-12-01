@@ -6747,7 +6747,14 @@ def validate_plugin_hook_double_fire(
 
 
 DEFAULT_AUTOMATED_CHECK_TIMEOUT_SECONDS = 300
-MAX_AUTOMATED_CHECK_TIMEOUT_SECONDS = int(threading.TIMEOUT_MAX)
+# The longest timeout `subprocess.run(..., capture_output=True)` takes on every
+# host. POSIX waits for the check's output in `poll()`, which takes the timeout
+# as milliseconds in a C int: 2147483 s, about 24.8 days; one second more
+# raises `OverflowError` after the command has already been spawned. Windows
+# joins reader threads instead, bounded by `threading.TIMEOUT_MAX` (about 49.7
+# days there, 9.2e9 s on POSIX). The smaller limit applies everywhere, so a
+# shared config.yaml attests the same on every host.
+MAX_AUTOMATED_CHECK_TIMEOUT_SECONDS = min(int(threading.TIMEOUT_MAX), (2**31 - 1) // 1000)
 
 
 def _automated_check_timeout_seconds(check: dict) -> int | None:
@@ -6767,7 +6774,11 @@ def _run_automated_check(check: dict) -> tuple[bool, str]:
     cmd = check["cmd"]
     timeout_seconds = _automated_check_timeout_seconds(check)
     if timeout_seconds is None:
-        return False, "invalid timeout_seconds: expected a positive integer within subprocess timeout range"
+        return False, (
+            "invalid timeout_seconds: expected a positive integer no larger than "
+            f"{MAX_AUTOMATED_CHECK_TIMEOUT_SECONDS} (about "
+            f"{MAX_AUTOMATED_CHECK_TIMEOUT_SECONDS // 86400} days)"
+        )
     try:
         result = subprocess.run(
             cmd,
@@ -6785,6 +6796,11 @@ def _run_automated_check(check: dict) -> tuple[bool, str]:
         )
     except subprocess.TimeoutExpired:
         return False, f"TIMEOUT (>{timeout_seconds}s)"
+    except OverflowError as exc:
+        # Backstop for a host whose subprocess wait takes less than the bound
+        # above: `run` has already killed the command it spawned, and the
+        # oversized timeout is a failed check, not a crash.
+        return False, f"timeout_seconds {timeout_seconds} is too large for this host's subprocess wait ({exc})"
     except FileNotFoundError:
         return False, f"command not found: {cmd[0]}"
     except OSError as exc:

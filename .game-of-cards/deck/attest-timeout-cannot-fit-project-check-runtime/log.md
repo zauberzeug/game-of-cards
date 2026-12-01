@@ -25,3 +25,10 @@ Parked as
 [attest-check-timeout-over-24-days-passes-validation-then-crashes-attest](../attest-check-timeout-over-24-days-passes-validation-then-crashes-attest/)
 (unverified). A `## Post-close follow-up` pointer was added to this card's
 README.
+
+## 2026-12-01T05:02:50Z — Post-close amendment
+
+Follow-up closed:
+[attest-check-timeout-over-24-days-passes-validation-then-crashes-attest](../attest-check-timeout-over-24-days-passes-validation-then-crashes-attest/)
+lowered the bound to 2147483 s on every host, so overflowing timeouts fail in
+the guard as a check result again.

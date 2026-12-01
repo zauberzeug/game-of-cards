@@ -69,8 +69,11 @@ the field, and all bundled plugin engines carry the same implementation.
 
 ## Post-close follow-up
 
-The overflow guard's bound is `threading.TIMEOUT_MAX`, but on POSIX
+The overflow guard's bound was `threading.TIMEOUT_MAX`, but on POSIX
 `subprocess.run` with captured output raises `OverflowError` above 2147483 s.
-Timeouts between the two pass the guard and crash `goc attest` with a
-traceback. Tracked (unverified) on
-[attest-check-timeout-over-24-days-passes-validation-then-crashes-attest](../attest-check-timeout-over-24-days-passes-validation-then-crashes-attest/).
+Timeouts between the two passed the guard and crashed `goc attest` with a
+traceback. Fixed on 2026-12-01 by
+[attest-check-timeout-over-24-days-passes-validation-then-crashes-attest](../attest-check-timeout-over-24-days-passes-validation-then-crashes-attest/):
+the bound is now 2147483 s on every host. Larger values fail in the guard
+before anything is spawned, so this card's DoD item about
+subprocess-overflowing values holds again.
