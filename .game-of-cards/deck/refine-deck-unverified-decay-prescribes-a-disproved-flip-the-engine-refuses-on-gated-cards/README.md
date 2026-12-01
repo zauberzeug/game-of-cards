@@ -1,7 +1,7 @@
 ---
 title: refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards
 summary: "Skill(refine-deck) prescribes a disproved flip in two categories — for a refuted or thrice-unreproduced park in its 90-day unverified decay, and for a stale-open card whose evidence rotted — but goc status <t> disproved refuses every card whose human_gate is not none and tells the caller to lower the gate with goc decide, the human's verb, which the skill's own stale-parks category forbids an agent to use. Five of the eight live unverified parks and 83 of the 86 stale-open cards are gated (the CLI default gate is decision), and the 2026-11-30 pass refuted two gated parks with no written disposition for either. Both categories need the gated-card branch the stale-parks category already has: record the evidence, leave the gate, and name the card for a human to retire."
-status: open
+status: active
 stage: null
 contribution: medium
 created: "2026-11-30T02:03:57Z"
@@ -18,6 +18,7 @@ definition_of_done: |
   - [ ] MECHANICAL: mirrors re-synced (`python scripts/sync_plugin_assets.py --check` clean) and the OpenClaw port re-run (`python3 scripts/port_skills_to_openclaw.py --check` clean); `tests/test_skill_body_size.py` passes, with any cap raise recorded in its comment block like the earlier ones.
   - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
   - [ ] PROCESS: `uv run goc validate` clean; `uv run python -m unittest discover -s tests` green.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # Refine-deck prescribes `disproved` flips the engine refuses on gated cards
