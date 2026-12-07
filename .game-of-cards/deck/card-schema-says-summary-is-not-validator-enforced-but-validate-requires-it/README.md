@@ -1,7 +1,7 @@
 ---
 title: card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it
 summary: "The card-schema skill calls summary optional and says it is a convention, not validator-enforced. Since 2026-07-23, goc validate rejects every published card whose summary is missing, blank or not a string, and the same skill's draft section and reference say so. Agents load this skill for field semantics and get the wrong rule. UNVERIFIED: citation set re-read by the filing pass; no reproduce.py yet."
-status: open
+status: active
 stage: null
 contribution: high
 created: "2026-12-07T00:57:51Z"
@@ -17,6 +17,7 @@ definition_of_done: |
   - [ ] TDD: a guard in `tests/` fails if the card-schema skill again calls `summary` optional or unenforced while `summary_problem` rejects a missing value on published cards.
   - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
   - [ ] PROCESS: plugin and dogfood mirrors re-synced (`python scripts/sync_plugin_assets.py --check`, OpenClaw re-ported); `uv run python -m unittest discover -s tests` and `uv run goc validate` pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # card-schema skill says `summary` is optional and not validator-enforced; validate requires it
