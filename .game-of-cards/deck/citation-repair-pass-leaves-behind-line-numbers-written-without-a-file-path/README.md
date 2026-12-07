@@ -1,7 +1,7 @@
 ---
 title: citation-repair-pass-leaves-behind-line-numbers-written-without-a-file-path
 summary: "Cards cite several lines of one file in one phrase, as continuations (`engine.py:N`, `:M`) or as a list (`engine.py:N, M, K`). refine-deck's citation recipe only extracts a cite with a path in front of its number, so each pass repairs the lead and leaves the path-less numbers beside it in older coordinates, and the phrase then mixes two trees with no pass reporting it. 30 of the 57 such numbers in open cards are stranded this way today, 6 of them by the 2026-12-07 pass; lists, which later passes count as records by an unwritten convention, are never repaired at all."
-status: open
+status: active
 stage: null
 contribution: medium
 created: "2026-12-07T02:11:51Z"
@@ -17,6 +17,7 @@ definition_of_done: |
   - [ ] MECHANICAL: every path-less line number in open and active cards is rewritten as a full cite mapped to HEAD from the commit that last wrote it; a number that does not map uniquely is listed in `log.md`, not guessed.
   - [ ] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits.
   - [ ] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # Citation repair leaves behind line numbers written without a file path
