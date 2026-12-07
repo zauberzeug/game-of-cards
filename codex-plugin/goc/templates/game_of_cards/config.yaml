@@ -35,12 +35,17 @@ workflow:
 
   # claim_push: true        # uncomment for multi-human / multi-agent setups.
   #                         # When set, `goc status <title> active` pushes the
-  #                         # claim commit to the remote tracking branch and
-  #                         # retries once on non-fast-forward; if a rebase
-  #                         # conflict reveals a concurrent claim, the command
-  #                         # aborts with the racing worker's identity. Off by
-  #                         # default to preserve solo workflows where pushes
-  #                         # are user-driven.
+  #                         # claim commit to the current branch's upstream
+  #                         # (`@{u}`: a per-agent branch tracking origin/main
+  #                         # claims on origin/main) and retries once on
+  #                         # non-fast-forward; if a rebase conflict reveals a
+  #                         # concurrent claim, the command aborts with the
+  #                         # racing worker's identity. A branch with no
+  #                         # remote upstream pushes the claim to
+  #                         # origin/<branch> instead, where workers on other
+  #                         # branches never look, and the success line says
+  #                         # so. Off by default to preserve solo workflows
+  #                         # where pushes are user-driven.
 
   # closure_on_integration: true  # uncomment for multi-team setups that need
   #                               # `done` to mean "visible to every

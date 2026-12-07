@@ -6368,9 +6368,15 @@ def claim_push_enabled() -> bool:
     """Return True when workflow.claim_push is set; default off.
 
     When enabled, `goc status <title> active` pushes the claim commit to the
-    remote tracking branch and retries once on non-fast-forward, aborting if a
-    rebase conflict reveals a concurrent claim. Off by default to preserve the
-    solo workflow where pushes are user-driven.
+    current branch's upstream (`@{u}`: the branch `branch.<name>.merge` names
+    at the remote `branch.<name>.remote`) and retries once on non-fast-forward,
+    aborting if a rebase conflict reveals a concurrent claim. The upstream is
+    where the other workers read, whatever the local branch is called: a
+    per-agent branch tracking `origin/main` claims on `origin/main`, and a
+    clone whose remote is `upstream` claims on `upstream/main`. A branch with
+    no remote upstream pushes to `origin/<branch>` instead, and the success
+    line says so (`_claim_push_target`). Off by default to preserve the solo
+    workflow where pushes are user-driven.
     """
     if not _deck_is_git_tracked():
         return False
@@ -6379,13 +6385,71 @@ def claim_push_enabled() -> bool:
     return _coerce_config_bool(workflow.get("claim_push"), default=False)
 
 
-def _git_claim_push_with_retry(card_dir: Path, title: str) -> bool:
-    """Push the just-committed claim and retry once on non-fast-forward.
+@dataclass(frozen=True)
+class _ClaimPushTarget:
+    """Where `_git_claim_push_with_retry` publishes a claim and compares it.
 
+    `git push <remote> HEAD:<ref>` publishes the claim, `git fetch <remote>
+    <ref>` refreshes `tracking` (the local remote-tracking ref of that
+    branch), and the rebase and the racing-worker lookup read `tracking`.
+    `shown` names the branch in every message (`origin/main`). `upstream` is
+    False when the claim fell back to `origin/<branch>`.
+    """
+
+    remote: str
+    ref: str
+    tracking: str
+    shown: str
+    upstream: bool
+
+
+def _claim_push_target(git_cwd: str, branch: str) -> _ClaimPushTarget:
+    """Resolve where a claim made on `branch` goes: the branch's upstream.
+
+    git-rev-parse(1) on `@{upstream}`: "A branch B may be set up to build on
+    top of a branch X (configured with branch.<name>.merge) at a remote R
+    (configured with branch.<name>.remote)". The claim must land on X at R,
+    where the workers sharing that upstream read and race. Pushing to the
+    remote branch named after the local one, as goc once did, made a per-agent
+    branch tracking `origin/main` create a side branch nobody reads, and a
+    remote not called `origin` fail every claim
+    (`claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed`).
+    `for-each-ref`'s `%(upstream)` maps X to its remote-tracking ref even
+    before that ref exists locally; `rev-parse @{u}` fails until it does.
+
+    A branch with no upstream, with a local one (remote `.`), or with one no
+    fetch refspec maps has no remote branch to honour, so its claim keeps the
+    older destination, `origin/<branch>`, with `upstream=False`.
+    """
+
+    def git_value(*argv: str) -> str:
+        proc = subprocess.run(["git", *argv], capture_output=True, text=True, cwd=git_cwd, check=False)
+        return proc.stdout.strip() if proc.returncode == 0 else ""
+
+    remote = git_value("config", "--get", f"branch.{branch}.remote")
+    ref = git_value("config", "--get", f"branch.{branch}.merge")
+    # Ref names cannot contain a space, so it separates the two atoms safely.
+    tracking, _, shown = git_value(
+        "for-each-ref", "--format=%(upstream) %(upstream:short)", f"refs/heads/{branch}"
+    ).partition(" ")
+    if remote and remote != "." and ref and tracking:
+        return _ClaimPushTarget(remote, ref, tracking, shown or tracking, upstream=True)
+    return _ClaimPushTarget(
+        "origin", f"refs/heads/{branch}", f"refs/remotes/origin/{branch}", f"origin/{branch}", upstream=False
+    )
+
+
+def _git_claim_push_with_retry(card_dir: Path, title: str) -> bool:
+    """Push the just-committed claim to the branch's upstream and retry once on non-fast-forward.
+
+    The destination comes from `_claim_push_target`: the current branch's
+    upstream, so every worker whose branch tracks the same remote branch sees
+    the claim and races on it, whatever their local branches are called.
     Conflict semantics (per the design-claim-protocol decision): re-fetch and
-    rebase on top of the remote. If the rebase fails — meaning another worker
-    modified the same card concurrently — abort cleanly with the racing
-    worker's identity so the caller knows the claim did not stick.
+    rebase on top of that remote branch. If the rebase fails — meaning another
+    worker modified the same card concurrently — abort cleanly with the racing
+    worker's identity so the caller knows the claim did not stick. Every line
+    names the remote branch the claim went to or was compared against.
 
     Returns True on a clean push; False when the claim could not be published
     (the local commit is preserved either way; the caller decides what to do).
@@ -6403,19 +6467,30 @@ def _git_claim_push_with_retry(card_dir: Path, title: str) -> bool:
         print("  Warning: detached HEAD; claim was committed locally but not pushed", file=sys.stderr)
         return False
 
+    target = _claim_push_target(git_cwd, branch)
+    where = target.shown
+    push_argv = ["git", "push", target.remote, f"HEAD:{target.ref}"]
+
+    def report_pushed(after_rebase: bool) -> None:
+        notes = ["after rebase"] if after_rebase else []
+        if not target.upstream:
+            # Workers on other branches do not read origin/<branch>; say why it went there.
+            notes.append(f"{branch} has no remote upstream")
+        print(f"  pushed to {where}" + (f" ({'; '.join(notes)})" if notes else ""))
+
     push = subprocess.run(
-        ["git", "push", "origin", branch],
+        push_argv,
         capture_output=True,
         text=True,
         cwd=git_cwd,
         check=False,
     )
     if push.returncode == 0:
-        print("  pushed")
+        report_pushed(after_rebase=False)
         return True
 
     fetch = subprocess.run(
-        ["git", "fetch", "--quiet", "origin", branch],
+        ["git", "fetch", "--quiet", target.remote, target.ref],
         capture_output=True,
         text=True,
         cwd=git_cwd,
@@ -6423,13 +6498,13 @@ def _git_claim_push_with_retry(card_dir: Path, title: str) -> bool:
     )
     if fetch.returncode != 0:
         print(
-            f"  push failed and fetch failed: {(push.stderr or push.stdout).strip()}",
+            f"  push to {where} failed and fetch failed: {(push.stderr or push.stdout).strip()}",
             file=sys.stderr,
         )
         return False
 
     rebase = subprocess.run(
-        ["git", "rebase", f"origin/{branch}"],
+        ["git", "rebase", target.tracking],
         capture_output=True,
         text=True,
         cwd=git_cwd,
@@ -6441,7 +6516,7 @@ def _git_claim_push_with_retry(card_dir: Path, title: str) -> bool:
         try:
             rel = card_dir.relative_to(DECK_ROOT)
             remote_readme = subprocess.run(
-                ["git", "show", f"origin/{branch}:{rel.as_posix()}/README.md"],
+                ["git", "show", f"{target.tracking}:{rel.as_posix()}/README.md"],
                 capture_output=True,
                 text=True,
                 cwd=git_cwd,
@@ -6457,24 +6532,24 @@ def _git_claim_push_with_retry(card_dir: Path, title: str) -> bool:
         except Exception:
             pass
         print(
-            f"ERROR: {title}: claim race — already claimed by {other!r} on origin/{branch}."
-            f" Your local claim commit is unpushed; reset to origin/{branch} and pull a different card.",
+            f"ERROR: {title}: claim race — already claimed by {other!r} on {where}."
+            f" Your local claim commit is unpushed; reset to {where} and pull a different card.",
             file=sys.stderr,
         )
         return False
 
     push2 = subprocess.run(
-        ["git", "push", "origin", branch],
+        push_argv,
         capture_output=True,
         text=True,
         cwd=git_cwd,
         check=False,
     )
     if push2.returncode == 0:
-        print("  pushed (after rebase)")
+        report_pushed(after_rebase=True)
         return True
     print(
-        f"  push failed after rebase: {(push2.stderr or push2.stdout).strip()}",
+        f"  push to {where} failed after rebase: {(push2.stderr or push2.stdout).strip()}",
         file=sys.stderr,
     )
     return False

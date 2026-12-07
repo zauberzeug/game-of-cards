@@ -1,29 +1,31 @@
 ---
 title: claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed
-summary: "With workflow.claim_push on, goc status <title> active runs git push origin <local branch name>, while the shipped config template and claim_push_enabled promise a push to the remote tracking branch. Two agents on per-agent branches that both track origin/main each create a same-named side branch on the remote, both print pushed, and neither is refused while origin/main still says open; a clone whose remote is not named origin fails every claim with exit 2. Push the claim to the branch's upstream, as documented."
-status: active
+summary: "With workflow.claim_push on, goc status <title> active ran git push origin <local branch name>, while the shipped config template and claim_push_enabled promised a push to the remote tracking branch. Two agents on per-agent branches that both track origin/main each created a same-named side branch on the remote, both printed pushed, and neither was refused while origin/main still said open; a clone whose remote is not named origin failed every claim with exit 2. Fixed: the claim goes to the branch's upstream (git push <remote> HEAD:<merge ref>, then fetch, rebase and the racing-worker lookup on its remote-tracking ref), and the success and claim-race lines name it; a branch with no remote upstream still pushes to origin/<branch> and says so."
+status: done
 stage: null
 contribution: medium
 created: "2026-12-07T00:51:36Z"
-closed_at: null
+closed_at: "2026-12-07T05:06:00Z"
 human_gate: none
 advances:
   - doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them
 advanced_by: []
 tags: [bug, api-contract]
 definition_of_done: |
-  - [ ] TDD: `reproduce.py` exits zero — no claim prints `pushed` while its tracking branch on the remote still holds `status: open`, and a clone whose `main` tracks `upstream/main` claims with exit 0 and lands the claim on `upstream/main`.
-  - [ ] TDD: a regression test under `tests/` runs the claim on scratch remotes in three topologies — `main` tracking `origin/main` (the stale second claimer still exits 2), two per-agent branches tracking `origin/main` (the second claimer exits 2 and the remote gains no `agent-*` branch), and `main` tracking `upstream/main` (exit 0, claim visible on `upstream/main`) — and fails on the current engine.
-  - [ ] MECHANICAL: `_git_claim_push_with_retry` resolves its push, fetch, rebase and racing-worker lookup from the branch's upstream (`@{u}`) rather than the literal `origin` and the local branch name; the success line and the claim-race message name the remote branch the claim was compared against.
-  - [ ] MECHANICAL: the `claim_push_enabled` docstring, the `goc/templates/game_of_cards/config.yaml` comment and `goc/templates/skills/kickoff/reference.md` § Multi-team coordination opt-ins state where the claim goes, including what happens on a branch with no upstream.
-  - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
-  - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass; the plugin engine mirrors are synced.
+  - [x] TDD: `reproduce.py` exits zero — no claim prints `pushed` while its tracking branch on the remote still holds `status: open`, and a clone whose `main` tracks `upstream/main` claims with exit 0 and lands the claim on `upstream/main`.
+  - [x] TDD: a regression test under `tests/` runs the claim on scratch remotes in three topologies — `main` tracking `origin/main` (the stale second claimer still exits 2), two per-agent branches tracking `origin/main` (the second claimer exits 2 and the remote gains no `agent-*` branch), and `main` tracking `upstream/main` (exit 0, claim visible on `upstream/main`) — and fails on the current engine.
+  - [x] MECHANICAL: `_git_claim_push_with_retry` resolves its push, fetch, rebase and racing-worker lookup from the branch's upstream (`@{u}`) rather than the literal `origin` and the local branch name; the success line and the claim-race message name the remote branch the claim was compared against.
+  - [x] MECHANICAL: the `claim_push_enabled` docstring, the `goc/templates/game_of_cards/config.yaml` comment and `goc/templates/skills/kickoff/reference.md` § Multi-team coordination opt-ins state where the claim goes, including what happens on a branch with no upstream.
+  - [x] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
+  - [x] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass; the plugin engine mirrors are synced.
 worker: {who: "claude[bot]", where: main}
 ---
 
 # claim_push publishes claims to `origin/<local branch>`, not the branch's tracking branch
 
 ## Location
+
+As filed, at `bbda6dea`; the applied change is in § Fix.
 
 - `goc/engine.py:6382-6480` — `_git_claim_push_with_retry`. The push target
   is assembled from the literal remote `origin` and the local branch name
@@ -118,11 +120,16 @@ the stale second claimer is refused with `claim race`. The per-agent and
 non-origin scenarios differ from it only in the branch's name or the
 remote's name, and git confirms each clone's `@{u}` before the claim.
 
-The predicate is falsifiable. On a scratch copy of the engine whose
-`_git_claim_push_with_retry` resolves the remote and the branch from the
-upstream and pushes `HEAD` there, the same script exits 0: claim B exits 2
-with `claim race`, the remote gains no `agent-*` branch, and the `upstream`
-clone's claim lands on `upstream/main`.
+With the fix applied (§ Fix), the same script exits 0: claim B exits 2 with
+`claim race`, the remote gains no `agent-*` branch, and the `upstream`
+clone's claim lands on `upstream/main`:
+
+```
+control   (both clones on main -> origin/main): first claim exit 0, origin/main now says 'active'; stale second claim exit 2 (claim race: True)
+per-agent (agent-a, agent-b -> origin/main): claim A exit 0 pushed=True, origin/main then says 'active'; claim B exit 2 pushed=False, origin/main then says 'active'; branches the claims created on the remote: (none)
+non-origin (main -> upstream/main): claim exit 0, upstream/main now says 'active'; first stderr line: (no stderr)
+OK: every claim reaches its remote tracking branch or stops reporting success
+```
 
 Exit codes: 1 while the defect fires, 0 once it does not, 2 if the control
 fails or a clone does not track what its scenario says.
@@ -206,16 +213,46 @@ Related, not duplicates:
 
 ## Fix
 
-In `_git_claim_push_with_retry` (`goc/engine.py:6382`), replace the `origin`
-literal and the `HEAD` branch name with the upstream resolution above, and
-thread the resolved remote and ref through the push, the fetch, the rebase,
-the `git show` lookup and the retry. Print the target in the success line
-(`pushed to origin/main`) and in the claim-race message. Then update the
-three contract texts named in the DoD. Keep the regression test on scratch
-remotes in the shape of `tests/test_deck_location_claim_rows.py`, with git
-under an empty global config.
+Applied in `goc/engine.py`. A new `_claim_push_target` resolves the claim's
+destination once, from the current branch's upstream: the remote from
+`branch.<name>.remote`, the destination ref from `branch.<name>.merge`, and
+the remote-tracking ref with its short name from `git for-each-ref`'s
+`%(upstream)` and `%(upstream:short)`. `for-each-ref` maps the upstream even
+before that ref exists locally, where `rev-parse @{u}` fails.
+`_git_claim_push_with_retry` threads the result through every step:
 
-Out of scope: a branch with no upstream at all. No tracking branch exists to
-honour, and whether such a claim should warn or refuse is a separate
-question. Today's push to `origin/<branch>` stays, and the success line makes
-it visible.
+- the push and the retry push run `git push <remote> HEAD:<merge ref>`;
+- the fetch runs `git fetch --quiet <remote> <merge ref>`, which also
+  refreshes the remote-tracking ref;
+- the rebase and the racing-worker lookup read that remote-tracking ref
+  (`refs/remotes/origin/main`), not `origin/<local branch>`;
+- every line names the short name: `pushed to origin/main`,
+  `pushed to origin/main (after rebase)`, `claim race — already claimed by
+  'agent-a' on origin/main. … reset to origin/main …`, and
+  `push to origin/main failed …`.
+
+A branch with no upstream, with a local upstream (`branch.<name>.remote` is
+`.`), or with an upstream no fetch refspec maps has no remote branch to
+honour. It keeps the old destination, `origin/<branch>`, and the success
+line says why: `pushed to origin/solo (solo has no remote upstream)`.
+Whether such a claim should warn or refuse stays out of scope, as filed.
+
+The contract texts now say where the claim goes: the `claim_push_enabled`
+docstring, the shipped config template's comment (and this repo's own copy
+of it in `.game-of-cards/config.yaml`) and
+`goc/templates/skills/kickoff/reference.md` § Multi-team coordination
+opt-ins. Each names the current branch's upstream, gives the per-agent
+example and states the no-upstream fallback. The kickoff reference also
+tells per-agent setups to give each branch an upstream.
+
+Guard: `tests/test_claim_push_targets_the_upstream.py`
+(`ClaimPushTargetsTheUpstreamTest`) claims on scratch bare remotes in five
+topologies. The DoD's three are `main` tracking `origin/main` (the stale
+second claimer still exits 2), two per-agent branches tracking `origin/main`
+(the second claimer exits 2 and the remote gains no branch), and `main`
+tracking `upstream/main` (exit 0, claim on `upstream/main`). Two more pin
+the retry path and the fallback: a per-agent branch behind `origin/main`
+lands after the rebase, beside the newer work, and a branch with no upstream
+lands on `origin/solo` and says so. Git runs under a global config of the
+test's own (an identity and `safe.bareRepository = explicit`), with no
+system config. All five tests fail on the pre-fix engine.
