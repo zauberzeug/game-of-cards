@@ -7,13 +7,15 @@ contribution: high
 created: "2026-12-07T00:57:51Z"
 closed_at: null
 human_gate: none
-advances: []
+advances:
+  - doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them
 advanced_by: []
 tags: [bug, documentation, unverified]
 definition_of_done: |
   - [ ] TDD: reproduce.py prints the `### summary` paragraph of `goc/templates/skills/card-schema/SKILL.md` and the `goc validate` result for a published scratch card without a `summary:` line (`summary: missing — required on published cards`, exit 1). It exits 1 while the paragraph still calls the field optional or unenforced (drop `unverified` then), or the recipe disproves it and the card flips to `disproved`.
   - [ ] MECHANICAL: the `### summary` paragraph states the rule `validate_card` applies: required on every published card (missing, blank or non-string is an error), exempt only while the card is a draft. It agrees with the skill's own `### draft` paragraph and `reference.md` § Draft contract.
   - [ ] TDD: a guard in `tests/` fails if the card-schema skill again calls `summary` optional or unenforced while `summary_problem` rejects a missing value on published cards.
+  - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
   - [ ] PROCESS: plugin and dogfood mirrors re-synced (`python scripts/sync_plugin_assets.py --check`, OpenClaw re-ported); `uv run python -m unittest discover -s tests` and `uv run goc validate` pass.
 ---
 
@@ -86,6 +88,11 @@ create-card skill, but not this paragraph.
 `tests/test_skill_documents_optional_fields.py` keeps `summary` documented,
 because `schema.yaml` lists it under `optional_fields`. It checks only that
 a heading exists, so it never noticed the paragraph's enforcement claim.
+
+Instance of the doc-accuracy family, as its forty-second instance:
+[doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them](../doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them/).
+The false sentence shares a skill with two correct statements of the same
+rule.
 
 Related, not a duplicate:
 [schema-yaml-omits-closed-at-conditional-requirement-for-terminal-status](../schema-yaml-omits-closed-at-conditional-requirement-for-terminal-status/)

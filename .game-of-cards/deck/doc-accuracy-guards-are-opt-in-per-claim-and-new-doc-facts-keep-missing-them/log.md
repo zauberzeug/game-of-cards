@@ -638,3 +638,54 @@ them in a scratch deck. A page added later, or a verb that tightens later, is
 covered without a new test. Its reach stops at that shape — a documented
 command that runs in an empty deck — so prose claims stay opt-in, as the
 card describes. Count unchanged: 41 edges, 31 rows, the gap still ten.
+
+## 2026-12-07T01:40:00Z — Forty-second to forty-fourth instances: three surfaces from one audit pass
+
+Filed by the 2026-12-07 audit-deck pass. All three are open at gate none:
+
+- Forty-second:
+  [card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it](../card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it/)
+  (parked unverified). `Skill(card-schema)`'s `### summary` paragraph says
+  "Convention, not validator-enforced". `summary_problem` has rejected blank
+  and non-string summaries since `e4ec1e68` (2026-05-30), before the
+  sentence was written (`6e501d2f`, 2026-07-07). It has rejected missing
+  ones on published cards since `738db00a` (2026-07-23), whose repair
+  updated create-card but not this paragraph.
+- Forty-third:
+  [attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check](../attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check/)
+  (parked unverified). The card-schema and finish-card references list four
+  GoC-wide closure checks. `_run_derived_check` implements three, and the
+  shipped config lists those three. So `goc attest` passes a card
+  `goc validate` rejects.
+- Forty-fourth:
+  [claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed](../claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed/).
+  The config template and `claim_push_enabled` say a claim is pushed to the
+  remote tracking branch. The engine pushes to `origin/<local branch>`. Here
+  the prose names the intended contract, and the code is the side to
+  change.
+
+Three datums for the scope question:
+
+- **A skill that contradicts itself.** The forty-second's false sentence
+  shares a file with the skill's `### draft` paragraph, which states the
+  rule correctly, and `reference.md` § Draft contract states it a third
+  time. A guard keyed to one sentence would pin whichever statement it was
+  written for. Only a check across a skill's own statements of one rule
+  finds the disagreement.
+- **An enumeration whose ground truth is one function.** The forty-third is
+  as cheap as instances get for Option A. The layer-3 check names can be
+  read off `_run_derived_check` (or a registry it would read) and compared
+  with the prose list and the shipped config. Nobody wrote that comparison,
+  so the fourth name has stayed aspirational since the first template.
+- **A run-it guard bounded by its fixture.** The forty-fourth's claim was
+  already under test. `tests/test_deck_location_claim_rows.py` and
+  `tests/test_claim_race_reassurance.py` run the claim protocol on scratch
+  remotes, but only with clones on `main` and a remote named `origin`. That
+  is the one topology where `origin/<branch>` and the tracking branch
+  coincide, so both guards pass while the documented target has never been
+  the one the code uses. This is the thirteenth's lesson for executed
+  guards: a guard pins what its fixture exercises, not what the sentence
+  says.
+
+Rows added; the count is reconciled in place: 44 edges, 34 rows, the gap
+still ten.

@@ -7,7 +7,8 @@ contribution: medium
 created: "2026-12-07T00:51:36Z"
 closed_at: null
 human_gate: none
-advances: []
+advances:
+  - doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them
 advanced_by: []
 tags: [bug, api-contract]
 definition_of_done: |
@@ -15,6 +16,7 @@ definition_of_done: |
   - [ ] TDD: a regression test under `tests/` runs the claim on scratch remotes in three topologies — `main` tracking `origin/main` (the stale second claimer still exits 2), two per-agent branches tracking `origin/main` (the second claimer exits 2 and the remote gains no `agent-*` branch), and `main` tracking `upstream/main` (exit 0, claim visible on `upstream/main`) — and fails on the current engine.
   - [ ] MECHANICAL: `_git_claim_push_with_retry` resolves its push, fetch, rebase and racing-worker lookup from the branch's upstream (`@{u}`) rather than the literal `origin` and the local branch name; the success line and the claim-race message name the remote branch the claim was compared against.
   - [ ] MECHANICAL: the `claim_push_enabled` docstring, the `goc/templates/game_of_cards/config.yaml` comment and `goc/templates/skills/kickoff/reference.md` § Multi-team coordination opt-ins state where the claim goes, including what happens on a branch with no upstream.
+  - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass; the plugin engine mirrors are synced.
 ---
 
@@ -148,6 +150,11 @@ The regression suite does not see it. `tests/test_deck_location_claim_rows.py`
 and `tests/test_claim_race_reassurance.py` run the protocol only with clones
 on `main` and a remote named `origin`, the one topology where the literal and
 the tracking branch agree.
+
+Instance of the doc-accuracy family, as its forty-fourth instance:
+[doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them](../doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them/).
+The documented target was already under a run-it guard, but the guard's fixtures
+use only the topology where `origin/<branch>` and the tracking branch coincide.
 
 Related, not duplicates:
 

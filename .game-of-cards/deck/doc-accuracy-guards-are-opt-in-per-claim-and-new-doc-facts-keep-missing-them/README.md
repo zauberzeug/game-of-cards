@@ -50,6 +50,9 @@ advanced_by:
   - bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal
   - published-manual-card-walkthroughs-fail-when-run-as-written
   - refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards
+  - card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it
+  - attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check
+  - claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed
 tags: [meta-fix, documentation, infra]
 definition_of_done: |
   - [ ] (replace with real criteria once the decision below is recorded)
@@ -99,10 +102,13 @@ the *unguarded* claims.
 | `test_delivery_rows_leave_epic_orthogonal` (in `tests/test_canonical_tag_rows.py`) | [bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal](../bug-tag-row-excludes-epic-though-card-schema-calls-the-axes-orthogonal/) | 2026-11-20 |
 | `PublishedWalkthroughsRunAsWrittenTest` + `GocNewSummaryHintTest` (own file, `tests/test_published_walkthroughs_run_as_written.py`) | [published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/) | 2026-11-30 |
 | `CategoryBranchTest` + `PreFixTextFiresTest` + `LongFormTest` + `EngineGateTest` (own file, `tests/test_refine_deck_gated_refutations.py`) | [refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards](../refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards/) | 2026-12-01 |
+| *(none yet — open)* | [card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it](../card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it/) | — |
+| *(none yet — open)* | [attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check](../attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check/) | — |
+| *(none yet — open)* | [claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed](../claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed/) | — |
 
-Forty-one instances across seven months, each its own file → claim → fix →
+Forty-four instances across seven months, each its own file → claim → fix →
 guard cycle. `advanced_by` is the authoritative count; the table above shows
-thirty-one of them, because nine closed instances and one still-open one carry
+thirty-four of them, because nine closed instances and one still-open one carry
 the edge but no row yet
 ([five-of-six-content-stubs-promise-inlining-no-shipped-skill-performs](../five-of-six-content-stubs-promise-inlining-no-shipped-skill-performs/),
 [meta-fix-predicate-cannot-fire-on-a-newly-filed-umbrella-card](../meta-fix-predicate-cannot-fire-on-a-newly-filed-umbrella-card/),

@@ -7,13 +7,15 @@ contribution: high
 created: "2026-12-07T00:57:06Z"
 closed_at: null
 human_gate: none
-advances: []
+advances:
+  - doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them
 advanced_by: []
 tags: [bug, documentation, api-contract, unverified]
 definition_of_done: |
   - [ ] TDD: reproduce.py installs the shipped `config.yaml` in a scratch deck, attests a card that `goc validate` rejects (an unknown tag, DoD ticked, closure entry written) and shows `Attestation OK.` with exit 0 beside `goc validate` exit 1. It exits 1 before the fix (drop `unverified` then), or the recipe disproves it and the card flips to `disproved`.
   - [ ] TDD: after the fix, `goc attest` on that card fails a check that names the schema error, and `goc attest` on a schema-valid card still passes.
   - [ ] MECHANICAL: the shipped `goc/templates/game_of_cards/config.yaml` and the card-schema / finish-card reference text name the same layer-3 checks the engine implements.
+  - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass.
 ---
 
@@ -75,6 +77,11 @@ filled in the three checks the engine had (commit `9241075d`). The fourth
 documented rule was the sibling that fix did not reach. The closed
 [finish-card-records-implicit-dod-attestation](../finish-card-records-implicit-dod-attestation/)
 listed "schema validates" in its layer-3 inventory.
+
+Instance of the doc-accuracy family, as its forty-third instance:
+[doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them](../doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them/).
+The prose enumerates checks whose ground truth is one engine function, and
+nothing compares the two.
 
 Related, not a duplicate:
 [attest-treats-dangling-advanced-by-refs-as-closed](../attest-treats-dangling-advanced-by-refs-as-closed/)
