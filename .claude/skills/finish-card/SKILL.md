@@ -139,11 +139,12 @@ goc attest <title>
 
 `attest` runs every project-wide (layer-2) and GoC-wide (layer-3)
 check from `.game-of-cards/config.yaml` — automated subprocesses
-(pytest, ruff, `goc validate`), derived card-state checks (DoD %,
-`advanced_by` closure, closure-entry grep), and interactive
-manual / agent confirmations — then appends a "Closure verification"
-block to `log.md`. On any failure it exits non-zero and closure
-blocks: fix the failing check and re-run. No waivers.
+(pytest, ruff, `goc validate`), derived card-state checks
+(`schema-validates`, `advanced-by-closed`, `dod-100-percent`,
+`log-md-closure-entry`), and interactive manual / agent
+confirmations — then appends a "Closure verification" block to
+`log.md`. On any failure it exits non-zero and closure blocks: fix
+the failing check and re-run. No waivers.
 
 - `--skip <name>` records `[~] SKIPPED` for one genuinely flaky
   check — last resort, never routine (`reference.md` § Attest details

@@ -6,6 +6,8 @@
 
 layer_2_project_dod: []
 layer_3_goc_dod:
+  - name: schema-validates
+    kind: derived
   - name: advanced-by-closed
     kind: derived
   - name: dod-100-percent

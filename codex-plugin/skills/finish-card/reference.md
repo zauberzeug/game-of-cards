@@ -23,12 +23,13 @@ aligns with — or to honestly note that no principle is touched
 serialization).
 
 Why attest (Step 5) exists: implicit DoD layers — project-wide rules
-("tests pass, ruff green, audit pass") and GoC-wide rules ("schema
-valid, advanced_by closed, log.md has closure entry, DoD 100%") — are
-the *meta*-contract applying to every closure regardless of what the
-card does. Without a recorded verification block, a 6-month-old reader
-sees the layer-1 ticked boxes but no record of whether layer-2 or
-layer-3 was actually verified. `goc attest` makes that record.
+("tests pass, ruff green, audit pass") and GoC-wide rules
+(`schema-validates`, `advanced-by-closed`, `dod-100-percent`,
+`log-md-closure-entry`) — are the *meta*-contract applying to every
+closure regardless of what the card does. Without a recorded
+verification block, a 6-month-old reader sees the layer-1 ticked boxes
+but no record of whether layer-2 or layer-3 was actually verified.
+`goc attest` makes that record.
 
 ## Attest details and skip policy
 
@@ -37,8 +38,11 @@ layer-2 + layer-3 check:
 
 - **Automated checks** run as subprocesses (`pytest`, `ruff check`,
   `ruff format --check`, `goc validate`). Non-zero exit fails.
-- **Derived checks** compute from card state (DoD %, advanced_by
-  closure, log.md grep for the closure section).
+- **Derived checks** compute from card state: `schema-validates`
+  (the card's frontmatter against `goc validate`'s per-card rules —
+  the deck-wide edge and cycle passes stay with `goc validate`),
+  `advanced-by-closed`, `dod-100-percent` and `log-md-closure-entry`
+  (log.md grep for the closure section).
 - **Manual checks** (`audit`, `no-debug-code`) prompt the closer
   interactively for pass/fail + a one-line rationale, recorded
   verbatim in the log block.

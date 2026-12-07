@@ -6829,50 +6829,110 @@ _CLOSURE_HEADING_RE = re.compile(
 )
 
 
-def _run_derived_check(check: dict, card: Card, all_cards: list, today: str) -> tuple[bool, str]:  # noqa: PLR0911
+def _check_schema_validates(card: Card, all_cards: list) -> tuple[bool, str]:
+    """The closing card passes `validate_card`, the per-card rules `goc validate` runs.
+
+    Without this check a card `goc validate` rejects (an unknown tag, a
+    malformed `worker`, an `advanced_by` title no card has) attested clean and
+    closed, while the skills listed schema validity among the GoC-wide checks
+    attest records (`attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check`).
+
+    Per-card only. The deck-wide passes `goc validate` adds — half-edges,
+    cycles, `supersedes` targets — judge pairs of cards, and a pair can be
+    broken from either end, so they stay with `goc validate` rather than block
+    one card's closure on another card's frontmatter. The card is judged as it
+    stands before `goc done`, whose own refusals and writes cover the rules
+    that apply only once it is terminal (`closed_at` set, gate `none`).
+
+    A crash inside `validate_card` is a failed check, not a traceback. Some
+    malformed shapes still crash it — a nested list inside `tags` or a
+    relationship list raises `TypeError`, tracked on the decision-gated
+    `goc-validate-crashes-with-typeerror-on-non-string-element-in-*` cards —
+    and `goc validate` dies on such a card too, so it does not pass. Letting
+    the exception escape would end attest before it writes any block.
+    """
+    try:
+        errors = validate_card(card, load_schema(), {c.title for c in all_cards})
+    except Exception as exc:  # noqa: BLE001 — any crash is a verdict: the card does not pass
+        return False, f"goc validate's per-card rules crash on this card ({type(exc).__name__}: {exc})"
+    if not errors:
+        return True, "passes goc validate's per-card rules"
+    prefix = f"{card.title}: "
+    shown = "; ".join(e.removeprefix(prefix) for e in errors[:3])
+    more = f" (+{len(errors) - 3} more)" if len(errors) > 3 else ""
+    return False, f"{len(errors)} schema {_plural(len(errors), 'error')}: {shown}{more}"
+
+
+def _check_advanced_by_closed(card: Card, all_cards: list) -> tuple[bool, str]:
+    advanced_by = card.frontmatter.get("advanced_by") or []
+    if not isinstance(advanced_by, list):
+        advanced_by = []
+    if not advanced_by:
+        return True, "no advanced_by edges"
+    by_title = {c.title: c for c in all_cards}
+    unclosed = [t for t in advanced_by if t in by_title and by_title[t].status not in TERMINAL_STATUSES]
+    if unclosed:
+        sample = ", ".join(unclosed[:3])
+        hint = (
+            f"wait for them to close, or if an edge is false, "
+            f"retract it: `goc unadvance {card.title} --by <upstream>` "
+            f"(prefer over `--skip`)"
+        )
+        return False, f"{len(unclosed)} not done: {sample} — {hint}"
+    return True, f"all {len(advanced_by)} closed"
+
+
+def _check_dod_100_percent(card: Card, all_cards: list) -> tuple[bool, str]:
+    if card.dod_freeform:
+        return True, "freeform DoD"
+    if card.dod_open > 0:
+        return False, f"{card.dod_open} unchecked {_plural(card.dod_open, 'box', 'boxes')}"
+    return True, f"{card.dod_done}/{card.dod_done} ticked"
+
+
+def _check_log_md_closure_entry(card: Card, all_cards: list) -> tuple[bool, str]:
+    log_path = DECK_DIR / card.title / "log.md"
+    if not log_path.exists():
+        return False, "log.md missing"
+    # Any well-formed closure heading counts, whatever day it names. The
+    # closer types the stamp by hand, so a date match would test the
+    # closer's clock rather than the entry: one written before UTC midnight
+    # would fail an attest run after it, as would any re-run on a later day
+    # (an `advanced_by` prerequisite closing, say) — and log.md is
+    # append-only, so the only way back to a pass would be a duplicate
+    # entry. The summary names the latest heading.
+    stamps = _CLOSURE_HEADING_RE.findall(log_path.read_text())
+    if stamps:
+        return True, f"'## {stamps[-1]} — Closure' present"
+    return False, "no '## YYYY-MM-DDTHH:MM:SSZ — Closure' section"
+
+
+# Every derived (card-state) closure check `goc attest` implements, keyed by the
+# name a config's `layer_*` list gives it, in the order the shipped
+# `templates/game_of_cards/config.yaml` lists them. This mapping is the single
+# source of truth for that set: `tests/test_layer_3_closure_check_names.py`
+# holds the shipped config and the skills' enumerations of the GoC-wide
+# (layer-3) checks to it, so adding a check here turns that test red until the
+# docs and the config name it too.
+DERIVED_CHECKS = {
+    "schema-validates": _check_schema_validates,
+    "advanced-by-closed": _check_advanced_by_closed,
+    "dod-100-percent": _check_dod_100_percent,
+    "log-md-closure-entry": _check_log_md_closure_entry,
+}
+
+
+def _run_derived_check(check: dict, card: Card, all_cards: list, today: str) -> tuple[bool, str]:
     # No check reads `today` since `log-md-closure-entry` stopped matching the
     # heading's date. It stays in the signature because deck reproducers pass
     # it, two of them on open gated cards.
     name = check["name"]
-    if name == "advanced-by-closed":
-        advanced_by = card.frontmatter.get("advanced_by") or []
-        if not isinstance(advanced_by, list):
-            advanced_by = []
-        if not advanced_by:
-            return True, "no advanced_by edges"
-        by_title = {c.title: c for c in all_cards}
-        unclosed = [t for t in advanced_by if t in by_title and by_title[t].status not in TERMINAL_STATUSES]
-        if unclosed:
-            sample = ", ".join(unclosed[:3])
-            hint = (
-                f"wait for them to close, or if an edge is false, "
-                f"retract it: `goc unadvance {card.title} --by <upstream>` "
-                f"(prefer over `--skip`)"
-            )
-            return False, f"{len(unclosed)} not done: {sample} — {hint}"
-        return True, f"all {len(advanced_by)} closed"
-    if name == "dod-100-percent":
-        if card.dod_freeform:
-            return True, "freeform DoD"
-        if card.dod_open > 0:
-            return False, f"{card.dod_open} unchecked {_plural(card.dod_open, 'box', 'boxes')}"
-        return True, f"{card.dod_done}/{card.dod_done} ticked"
-    if name == "log-md-closure-entry":
-        log_path = DECK_DIR / card.title / "log.md"
-        if not log_path.exists():
-            return False, "log.md missing"
-        # Any well-formed closure heading counts, whatever day it names. The
-        # closer types the stamp by hand, so a date match would test the
-        # closer's clock rather than the entry: one written before UTC midnight
-        # would fail an attest run after it, as would any re-run on a later day
-        # (an `advanced_by` prerequisite closing, say) — and log.md is
-        # append-only, so the only way back to a pass would be a duplicate
-        # entry. The summary names the latest heading.
-        stamps = _CLOSURE_HEADING_RE.findall(log_path.read_text())
-        if stamps:
-            return True, f"'## {stamps[-1]} — Closure' present"
-        return False, "no '## YYYY-MM-DDTHH:MM:SSZ — Closure' section"
-    return False, f"unknown derived check '{name}'"
+    # A non-string name (a list typed into the config) is unknown, as it was
+    # when this dispatch compared strings, rather than unhashable in `.get`.
+    run = DERIVED_CHECKS.get(name) if isinstance(name, str) else None
+    if run is None:
+        return False, f"unknown derived check '{name}'"
+    return run(card, all_cards)
 
 
 def _prompt_line(prompt: str) -> str:

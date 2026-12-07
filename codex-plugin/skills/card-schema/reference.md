@@ -175,8 +175,13 @@ signals are a single condition, not independent conjuncts.
 | 3 — GoC-wide | `.game-of-cards/config.yaml` `layer_3_goc_dod` | `goc attest` |
 
 Layer 2 typically covers tests-pass / linting / project-defined
-audits / no-debug / doc-consistency. Layer 3 covers schema-validates
-/ advanced_by-closed / log.md-has-closure-entry / DoD-100%.
+audits / no-debug / doc-consistency. Layer 3 covers the derived
+checks goc implements, which the shipped `config.yaml` lists:
+`schema-validates` (the card passes `goc validate`'s per-card rules),
+`advanced-by-closed`, `dod-100-percent` and `log-md-closure-entry`.
+`goc upgrade` never rewrites an existing `config.yaml`, so a deck
+installed before a check shipped runs without it until the line is
+added — `Skill(upgrade)` offers that merge.
 `Skill(finish-card)` Step 5 runs `goc attest <title>`, which appends
 a `## Closure verification (DATE)` block to `log.md` listing each
 check with pass/fail — six months later a reader sees *exactly* what

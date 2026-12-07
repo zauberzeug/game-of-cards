@@ -103,7 +103,7 @@ the *unguarded* claims.
 | `PublishedWalkthroughsRunAsWrittenTest` + `GocNewSummaryHintTest` (own file, `tests/test_published_walkthroughs_run_as_written.py`) | [published-manual-card-walkthroughs-fail-when-run-as-written](../published-manual-card-walkthroughs-fail-when-run-as-written/) | 2026-11-30 |
 | `CategoryBranchTest` + `PreFixTextFiresTest` + `LongFormTest` + `EngineGateTest` (own file, `tests/test_refine_deck_gated_refutations.py`) | [refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards](../refine-deck-unverified-decay-prescribes-a-disproved-flip-the-engine-refuses-on-gated-cards/) | 2026-12-01 |
 | *(none yet — open)* | [card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it](../card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it/) | — |
-| *(none yet — open)* | [attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check](../attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check/) | — |
+| `Layer3CheckNamesTest` + `PreFixTextFiresTest` (own file, `tests/test_layer_3_closure_check_names.py`) | [attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check](../attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check/) | 2026-12-07 |
 | *(none yet — open)* | [claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed](../claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed/) | — |
 
 Forty-four instances across seven months, each its own file → claim → fix →
