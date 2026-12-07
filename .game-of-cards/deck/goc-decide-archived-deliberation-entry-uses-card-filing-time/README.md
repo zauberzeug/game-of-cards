@@ -21,7 +21,7 @@ definition_of_done: |
 
 ## Location
 
-`goc/engine.py:8061-8098` — the `_cmd_decide` function, specifically
+`goc/engine.py:8197-8234` — the `_cmd_decide` function, specifically
 line 4593 (`filed = t.created or now`) and line 4595
 (`f"## {filed}: decision deliberation archived\n\n..."`).
 

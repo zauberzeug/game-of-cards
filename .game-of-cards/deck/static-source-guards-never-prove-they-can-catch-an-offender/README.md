@@ -339,7 +339,7 @@ carries only what it teaches about scope.
 Connected 2026-08-10 from
 [refine-deck-citation-check-cannot-detect-line-drift-in-a-growing-file](../refine-deck-citation-check-cannot-detect-line-drift-in-a-growing-file/).
 That card's check is not code anywhere. It is a sentence in a shipped skill —
-`goc/templates/skills/refine-deck/SKILL.md:134`, until 2026-08-10 reading "verify
+`goc/templates/skills/refine-deck/SKILL.md:141`, until 2026-08-10 reading "verify
 each cited file exists and the cited line is ≤ EOF" — that an agent re-derives and
 executes on every hygiene pass, then reports as a category with no findings.
 That successor card closed on 2026-08-10 and the sentence now specifies an anchor

@@ -33,7 +33,7 @@ Six live `!`-blocks, all in `goc/templates/skills/<skill>/SKILL.md`:
 | `pull-card/SKILL.md:46` | `--ready -v` | `head -22` | latent — fires at ~7 ready cards |
 | `next-card/SKILL.md:20` | `--status active -v` | `head -20` | drops cards from the soft-lock table |
 | `standup/SKILL.md:24` | `--status open --json` | `head -60` | invalid JSON |
-| `refine-deck/SKILL.md:103` | `--status open --json` | `head -100` | invalid JSON |
+| `refine-deck/SKILL.md:108` | `--status open --json` | `head -100` | invalid JSON |
 | `retrospective/SKILL.md:19` | `--closed-since 90d --json` | `head -100` | invalid JSON |
 
 Engine side: `--max-rows` (`goc/engine.py`, exposed in `_build_parser`) is

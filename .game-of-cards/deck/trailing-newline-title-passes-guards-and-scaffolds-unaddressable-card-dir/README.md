@@ -26,9 +26,9 @@ a real newline.
 ## Location
 
 - `goc/schema.yaml:22` — `title_pattern: "^[a-z0-9][a-z0-9-]*[a-z0-9]$"`
-- `goc/engine.py:7326` — `_cmd_new`: `if not re.match(schema.title_pattern, title):`
-- `goc/engine.py:7872` — `_cmd_move`: same check for the rename target
-- `goc/engine.py:2213` — `validate_card`: same check on the stored title
+- `goc/engine.py:7450` — `_cmd_new`: `if not re.match(schema.title_pattern, title):`
+- `goc/engine.py:8008` — `_cmd_move`: same check for the rename target
+- `goc/engine.py:2270` — `validate_card`: same check on the stored title
 
 ## What's broken
 
@@ -48,7 +48,7 @@ sites. Consequences observed empirically:
   `$`-anchored check again.
 - `goc status $'newline-tail\n' active` claims and auto-commits the
   malformed path.
-- The `TITLE_ANTIPATTERNS` jargon guard (engine.py:7205) never fires:
+- The `TITLE_ANTIPATTERNS` jargon guard (engine.py:7329) never fires:
   its character class deliberately admits `\s`, which includes `\n`.
 
 ## Why it matters

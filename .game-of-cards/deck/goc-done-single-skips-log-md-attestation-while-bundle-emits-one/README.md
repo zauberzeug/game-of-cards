@@ -20,7 +20,7 @@ definition_of_done: |
 
 ## Hypothesis (file:line)
 
-- `_cmd_done` at `goc/engine.py:5620-5690` — flips status to `done`,
+- `_cmd_done` at `goc/engine.py:5683-5753` — flips status to `done`,
   sets `closed_at`, prints to stdout. No `log.md` mutation.
 - `_cmd_done_bundle` at `goc/engine.py:5782-5790` — for each bundled
   member, unconditionally appends `attestation_block + closure_entry`

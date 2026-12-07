@@ -32,7 +32,7 @@ passes before and after — fully silent data loss, reachable from
 
 ## Location
 
-- `goc/engine.py:728-730` — the field-absent append:
+- `goc/engine.py:785-787` — the field-absent append:
 
   ```python
   if not pattern.search(fm_text):
@@ -46,7 +46,7 @@ passes before and after — fully silent data loss, reachable from
   return f"---\n{fm_text}{trailing}---\n{body}"
   ```
 
-- `goc/engine.py:295-300` — the contract being violated: `FRONTMATTER_RE`'s
+- `goc/engine.py:352-357` — the contract being violated: `FRONTMATTER_RE`'s
   `(\n+)` group exists "so that yaml_lite — not the delimiter — decides
   their fate (a `|+` keep scalar must retain its trailing blank line…)".
   The append branch hands that blank run to the appended flat field
@@ -79,7 +79,7 @@ DEFECT REPRODUCED: appended field wedged inside the keep scalar's trailing blank
 ## Why it matters
 
 Reachability: `goc status <title> active` on a card without a `worker`
-field appends one via `_auto_populate_worker` (`goc/engine.py:7013`) — the
+field appends one via `_auto_populate_worker` (`goc/engine.py:7137`) — the
 routine claim step every pull-card session performs. `goc done` /
 `goc status <t> disproved|superseded` append `closed_at` the same way on
 hand-authored cards lacking the key (`goc/engine.py:5682`, `5310`). The

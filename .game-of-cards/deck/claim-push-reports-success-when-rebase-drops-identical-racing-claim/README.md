@@ -33,8 +33,8 @@ race the claim protocol was designed to stop.
 
 ## Location
 
-- `goc/engine.py:6366` — `if rebase.returncode != 0:` (the only race detection)
-- `goc/engine.py:6402` — `print("  pushed (after rebase)"); return True` (no post-rebase check that the local claim commit survived)
+- `goc/engine.py:6438` — `if rebase.returncode != 0:` (the only race detection)
+- `goc/engine.py:6474` — `print("  pushed (after rebase)"); return True` (no post-rebase check that the local claim commit survived)
 
 ## What's broken
 

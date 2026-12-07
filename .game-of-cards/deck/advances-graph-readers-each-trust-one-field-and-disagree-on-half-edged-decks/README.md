@@ -30,15 +30,15 @@ Every reader of the advances relation picks one of its two fields:
 | `compute_values`, the priority walk | `advances` | `goc/engine.py:3261` |
 | `live_direct` in `sort_default` | `advances` | `goc/engine.py:3586` |
 | `detect_advance_cycles`, the `goc validate` cycle gate | `advances` | `goc/engine.py:2497` |
-| `_would_create_advance_cycle`, the guard of `advance`, `new` and `repair-edges` | `advances` | `goc/engine.py:2527` |
-| `validate_epic_edge_direction` (`BACKWARDS_EPIC_EDGE`) | `advances` | `goc/engine.py:2689` |
-| `filter_cards` for `--advances` | `advances` | `goc/engine.py:3646` |
-| `dependency_blockers`, readiness and the `awaiting:` line | `advanced_by` | `goc/engine.py:3009` |
-| the `advanced-by-closed` attest check | `advanced_by` | `goc/engine.py:6714` |
-| `filter_cards` for `--advanced-by` | `advanced_by` | `goc/engine.py:3653` |
-| `validate_blocker_coherence` (`STALE_BLOCKED`, `ORPHAN_BLOCKED`, `CASCADE_CHAIN_ROOT`) | `advanced_by` | `goc/engine.py:2773`, `:2598` |
+| `_would_create_advance_cycle`, the guard of `advance`, `new` and `repair-edges` | `advances` | `goc/engine.py:2584` |
+| `validate_epic_edge_direction` (`BACKWARDS_EPIC_EDGE`) | `advances` | `goc/engine.py:2746` |
+| `filter_cards` for `--advances` | `advances` | `goc/engine.py:3703` |
+| `dependency_blockers`, readiness and the `awaiting:` line | `advanced_by` | `goc/engine.py:3066` |
+| the `advanced-by-closed` attest check | `advanced_by` | `goc/engine.py:6838` |
+| `filter_cards` for `--advanced-by` | `advanced_by` | `goc/engine.py:3710` |
+| `validate_blocker_coherence` (`STALE_BLOCKED`, `ORPHAN_BLOCKED`, `CASCADE_CHAIN_ROOT`) | `advanced_by` | `goc/engine.py:2830`, `:2598` |
 
-Only `find_half_edges` (`goc/engine.py:2450`) and the edge-exists checks
+Only `find_half_edges` (`goc/engine.py:2507`) and the edge-exists checks
 in `goc advance` / `goc unadvance` read both halves.
 
 ## What's broken

@@ -14,7 +14,7 @@ definition_of_done: |
   - [ ] PROCESS: decision recorded — does the policy extend to all terminal transitions, or stay scoped to `done`?
   - [ ] TDD: reproduce.py exits zero (the chosen behaviour fires consistently on the three terminal transitions per the decision)
   - [ ] MECHANICAL: the relevant call site(s) in `goc/engine.py` updated (extend → call `_enforce_closure_on_integration_or_exit` from the `_cmd_status` terminal branch; keep → rename / re-doc the helper so its scope is unambiguous)
-  - [ ] MECHANICAL: docstring at `goc/engine.py:6243` and kickoff doc at `goc/templates/skills/kickoff/reference.md:72-74` updated to match the chosen scope
+  - [ ] MECHANICAL: docstring at `goc/engine.py:6306` and kickoff doc at `goc/templates/skills/kickoff/reference.md:72-74` updated to match the chosen scope
   - [ ] TDD: regression test in `tests/` covering the chosen behaviour for `done`, `disproved`, and `superseded` flips under `closure_on_integration: true`
 ---
 
@@ -43,7 +43,7 @@ def _cmd_done(args: argparse.Namespace) -> None:
 `_cmd_done_bundle` enforces it per plan member:
 
 ```python
-# goc/engine.py:3601-3603
+# goc/engine.py:3658-3660
 for title in plan_titles:
     _enforce_no_inbound_superseded_by_or_exit(title, "done")
     _enforce_closure_on_integration_or_exit(title)
@@ -138,7 +138,7 @@ flipping to A is a behaviour change consumers may not expect.
 **If A:**
 
 ```python
-# goc/engine.py:7118
+# goc/engine.py:7242
 if new_status in TERMINAL_STATUSES:
     _enforce_no_inbound_superseded_by_or_exit(title, new_status)
     _enforce_closure_on_integration_or_exit(title)

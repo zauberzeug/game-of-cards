@@ -24,8 +24,8 @@ definition_of_done: |
 
 `goc/engine.py` `validate_card` — the `closed_at` conditional:
 
-- terminal `status` ⇒ `closed_at` must be set (~engine.py:2277).
-- non-terminal `status` ⇒ `closed_at` must be null (~engine.py:2290).
+- terminal `status` ⇒ `closed_at` must be set (~engine.py:2334).
+- non-terminal `status` ⇒ `closed_at` must be null (~engine.py:2347).
 
 ## What's broken
 
