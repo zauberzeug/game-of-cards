@@ -16,7 +16,7 @@ definition_of_done: |
   - [ ] TDD: a regression test asserts the pre-existing-stage case directly — a path the caller had already staged before the verb ran is left staged after a failed auto-commit, so the cleanup cannot be a blanket `git restore --staged` over the pathspec.
   - [ ] TDD: a regression test asserts the success path is unchanged — a normal auto-commit still lands one commit and leaves the index clean (`tests/test_git_auto_commit_pathspec.py` stays green).
   - [ ] MECHANICAL: the chosen remedy landed in `_git_auto_commit` (`goc/engine.py:4965-5079`) and its docstring's "Skipping is silent and non-fatal" paragraph states what happens to the index, not only to the disk mutation.
-  - [ ] MECHANICAL: whichever of the exit-code / success-line options the decision picks is implemented consistently across all seven call sites (`engine.py:6018, 5763, 5959, 6216, 6238, 6253, 6582`), rather than in `_cmd_publish` alone.
+  - [ ] MECHANICAL: whichever of the exit-code / success-line options the decision picks is implemented consistently across all seven call sites (`engine.py:7401`, `engine.py:7453`, `engine.py:7662`, `engine.py:7956`, `engine.py:7987`, `engine.py:8021`, `engine.py:8392`), rather than in `_cmd_publish` alone.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` both pass.
 ---
 
@@ -51,9 +51,9 @@ definition_of_done: |
   There is no `git restore --staged` / `git reset` on this path. The
   `git add` side effect survives the failure.
 
-- Seven auto-committing call sites reach it: `goc status` (`engine.py:7266`),
-  `goc publish` (`:5763`), `goc new --commit` (`:5959`), `goc wait` (`:6216`),
-  `goc advance` (`:6238`), `goc unadvance` (`:6253`), `goc decide` (`:6582`).
+- Seven auto-committing call sites reach it: `goc status` (`engine.py:7401`),
+  `goc publish` (`engine.py:7453`), `goc new --commit` (`engine.py:7662`), `goc wait` (`engine.py:7956`),
+  `goc advance` (`engine.py:7987`), `goc unadvance` (`engine.py:8021`), `goc decide` (`engine.py:8392`).
   `auto_commit_enabled` (`engine.py:6287-6295`) defaults to **true** whenever
   the deck is git-tracked, so this is the default path, not an opt-in one.
 

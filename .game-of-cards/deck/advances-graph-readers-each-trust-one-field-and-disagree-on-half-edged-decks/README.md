@@ -36,7 +36,7 @@ Every reader of the advances relation picks one of its two fields:
 | `dependency_blockers`, readiness and the `awaiting:` line | `advanced_by` | `goc/engine.py:3066` |
 | the `advanced-by-closed` attest check | `advanced_by` | `goc/engine.py:6838` |
 | `filter_cards` for `--advanced-by` | `advanced_by` | `goc/engine.py:3710` |
-| `validate_blocker_coherence` (`STALE_BLOCKED`, `ORPHAN_BLOCKED`, `CASCADE_CHAIN_ROOT`) | `advanced_by` | `goc/engine.py:2830`, `:2598` |
+| `validate_blocker_coherence` (`STALE_BLOCKED`, `ORPHAN_BLOCKED`, `CASCADE_CHAIN_ROOT`) | `advanced_by` | `goc/engine.py:2830`, `goc/engine.py:2840` |
 
 Only `find_half_edges` (`goc/engine.py:2507`) and the edge-exists checks
 in `goc advance` / `goc unadvance` read both halves.

@@ -120,13 +120,13 @@ reads:
 if check.returncode == 1:          # goc/engine.py:6349 — genuinely not integrated
     ...
     sys.exit(2)
-if check.returncode != 0:          # goc/engine.py:5188 — git error
+if check.returncode != 0:          # goc/engine.py:6357 — git error
     print("  Warning: ... could not determine reachability (git error); skipping check", ...)
     return
 ```
 
 `_git_claim_push_with_retry` even splits its **fetch** failure correctly
-(`goc/engine.py:5188` reports the real git output) and then collapses the
+(`goc/engine.py:6499` reports the real git output) and then collapses the
 rebase one. The sibling sweep that would have caught this was never run; the
 two functions sit 45 lines apart.
 
@@ -220,8 +220,8 @@ except that it too returns `False` and therefore exits 2 after printing the word
 - **Not a meta-fix.** The "collapse a subprocess exit code into one semantic
   cause" shape has exactly two instances in `engine.py`: the closed
   `closure_on_integration` card and this one. The remaining `returncode`
-  sites either report git's own diagnostic (`goc/engine.py:5188`, `:4563`) or
-  fail toward surfacing the real error (`goc/engine.py:6106`, `:5052`). Two
+  sites either report git's own diagnostic (`goc/engine.py:6499`, `goc/engine.py:5527`) or
+  fail toward surfacing the real error (`goc/engine.py:6106`, `goc/engine.py:6279`). Two
   instances, one already fixed, is a concrete card — not an architectural
   umbrella.
 - **Not about `worker` persisting.** That the field outlives a claim is

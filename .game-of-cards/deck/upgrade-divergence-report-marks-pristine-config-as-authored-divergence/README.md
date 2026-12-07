@@ -106,7 +106,7 @@ classifier bug.
 
 The reachability path is the shipping install→upgrade flow with no
 unusual input: `goc install [--claude|--codex|--local-skills]` writes
-`skills_source: <value>` into config.yaml (`install.py:1944`/`:1780`),
+`skills_source: <value>` into config.yaml (`install.py:1944`/`install.py:2212`),
 then on the consumer's next `goc upgrade` the engine emits the
 divergence report (`status: preserved` for config.yaml), and
 `Skill(upgrade)` reads it and runs an interactive 2-way reconcile.

@@ -32,7 +32,7 @@ build`. It is the only generated tree in this repo without a drift guard.
 - `openclaw-plugin/package.json:42-44` — `"openclaw": { "extensions":
   ["./dist/index.js"] }`
 - `.pre-commit-config.yaml:4-9` — the only sync hook, scoped `files: ^goc/`
-- `.github/workflows/release.yml:677-683` (npm leg) vs `:710-721` (ClawHub leg)
+- `.github/workflows/release.yml:677-683` (npm leg) vs `.github/workflows/release.yml:722-733` (ClawHub leg)
 - `.game-of-cards/deck/openclaw-plugin-release-smoke-blockers-build-and-spawn-api/README.md:124`
   — where this was explicitly deferred
 

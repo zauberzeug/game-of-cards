@@ -22,7 +22,7 @@ definition_of_done: |
 
 ## Location
 
-`goc/install.py:1962-1964` — the plugin-context refusal, which guards only the
+`goc/install.py:2049-2051` — the plugin-context refusal, which guards only the
 explicit flag:
 
 ```python
@@ -31,7 +31,7 @@ explicit flag:
         sys.exit(2)
 ```
 
-`goc/install.py:2007-2012` — the same vendored mode re-derived from
+`goc/install.py:2094-2099` — the same vendored mode re-derived from
 `.game-of-cards/config.yaml`, with no such check:
 
 ```python
@@ -155,6 +155,6 @@ neither blocks the other's closure.
 ## Fix sketch
 
 Whichever branch is chosen, the guard belongs where the mode is finally known —
-after `claude_skills_mode` is resolved at `goc/install.py:2007-2012` — rather
-than beside the flag at `:1962`, so any future path that arrives at `vendored`
+after `claude_skills_mode` is resolved at `goc/install.py:2094-2099` — rather
+than beside the flag at `goc/install.py:2049`, so any future path that arrives at `vendored`
 is covered by construction instead of by a second hand-written check.

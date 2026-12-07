@@ -5,6 +5,7 @@ Cards often cite several lines of one file in a single phrase:
 
     sites at `engine.py:7266`, `:7429`, `:7463`.          (continuations)
     (`engine.py:6018, 5763, 5959, 6216`)                  (a number list)
+    `install.py:815` + `736`, engine.py:4767/4776         (joined)
 
 refine-deck's citation recipe extracts cites with a pattern that needs a file
 path in front of the number (`<path>.<ext>:N`), so only the LEAD number is ever
@@ -48,7 +49,9 @@ EXT = r"(?:py|md|ya?ml|json|ts|sh|toml|txt|js|html)"
 FULL = re.compile(r"([A-Za-z0-9_./\-]+\." + EXT + r"):(\d+)(?:[-–](\d+))?")
 CONT = re.compile(r"`:(\d+)(?:[-–]\d+)?`")              # `:N` after a full cite
 TAIL = re.compile(r"\s*,\s*:?(\d+)(?:[-–]\d+)?")         # `, N` members of a list
-NUMBER = re.compile(r"(?<=:)\d+(?:[-–]\d+)?|(?<=, )\d+(?:[-–]\d+)?|(?<=,)\d+(?:[-–]\d+)?")
+JOINED = re.compile(r"/(\d+)(?:[-–]\d+)?|`\s*\+\s*`(\d+)(?:[-–]\d+)?`")  # `N/M`, `N` + `M`
+NUMBER = re.compile(r"(?<=:)\d+(?:[-–]\d+)?|(?<=, )\d+(?:[-–]\d+)?|(?<=,)\d+(?:[-–]\d+)?"
+                    r"|(?<=/)\d+(?:[-–]\d+)?|(?<=\+ `)\d+(?:[-–]\d+)?")
 MIRROR = (".claude/", ".codex/", "claude-plugin/", "codex-plugin/", "openclaw-plugin/")
 SHA = re.compile(r"[0-9a-f]{40}")
 MIN_ANCHOR = 12  # shorter lines match everywhere; such a number is undecidable
@@ -91,6 +94,12 @@ def members(line: str):
                 out.append((lead.group(1), int(lead.group(2)), lead_index,
                             int(t.group(1)), index, "list", lead.start()))
             pos = t.end()
+        if (j := JOINED.match(line, lead.end())) is not None:  # `N/M`, `N` + `M`
+            g = 1 if j.group(1) is not None else 2
+            index = slot_index(line, j.start(g))
+            if lead_index is not None and index is not None:
+                out.append((lead.group(1), int(lead.group(2)), lead_index,
+                            int(j.group(g)), index, "joined", lead.start()))
     for c in CONT.finditer(line):  # continuation: nearest full cite before it
         leads = list(FULL.finditer(line[: c.start()]))
         if leads:
@@ -150,7 +159,7 @@ def written_at(versions, mline: str, index: int, value: str) -> int:
 
 def main() -> int:
     tree = git("ls-tree", "-r", "--name-only", "HEAD").split("\n")
-    found = {"list": 0, "continuation": 0}
+    found = {"list": 0, "continuation": 0, "joined": 0}
     undecidable = current = defunct = 0
     stranded = []
     for title in live_cards():  # status read from the working tree; text from HEAD
@@ -193,9 +202,10 @@ def main() -> int:
                     stranded.append((title, kind, f"{lead_path}:{lead_num}", num,
                                      versions[at][0][:8], versions[lead_at][0][:8], anchor))
 
-    total = found["list"] + found["continuation"]
+    total = sum(found.values())
     print(f"path-less line numbers in open/active cards: {total} "
-          f"({found['continuation']} `:N` continuations, {found['list']} list members)")
+          f"({found['continuation']} `:N` continuations, {found['list']} list members, "
+          f"{found['joined']} `N/M` or `N` + `M`)")
     print(f"  undecidable (file unresolved, or anchor line under {MIN_ANCHOR} chars): {undecidable}")
     print(f"  still at their number in HEAD:                     {current}")
     print(f"  drifted off their number in HEAD:                  {defunct}")

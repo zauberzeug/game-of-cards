@@ -38,7 +38,7 @@ definition_of_done: |
                      help="Worker designation (overrides global --worker / $GOC_WORKER; ...)")
   ```
 
-- `goc/engine.py:4377, 4427-4428` — `_cmd_new` reads that dest and
+- `goc/engine.py:7556`, `goc/engine.py:7620-7621` — `_cmd_new` reads that dest and
   writes it into the new card's frontmatter:
 
   ```python

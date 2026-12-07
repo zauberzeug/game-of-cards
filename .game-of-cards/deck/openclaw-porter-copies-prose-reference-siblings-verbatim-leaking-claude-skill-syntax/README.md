@@ -28,8 +28,8 @@ definition_of_done: |
 - Leaked output (verified by grep on this tree): 8 of the shipped
   `openclaw-plugin/skills/*/reference.md` files contain raw `Skill(...)`
   syntax — `deck/reference.md` alone has 14 (its ported `SKILL.md` has 0);
-  `kickoff/reference.md:21,30` instructs installing "Claude Code skills,
-  hooks" via the Claude plugin.
+  `kickoff/reference.md:21` and `kickoff/reference.md:30` instruct installing
+  "Claude Code skills, hooks" via the Claude plugin.
 
 ## What's broken
 

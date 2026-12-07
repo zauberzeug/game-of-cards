@@ -24,9 +24,11 @@ definition_of_done: |
 ## Location
 
 - `goc/install.py:556-560` (`GOC_CLAUDE_HOOKS` — vendored `--local-skills` path)
-- `claude-plugin/hooks/hooks.json:8,18,28` (`${CLAUDE_PLUGIN_ROOT}`, hand-maintained)
-- `codex-plugin/hooks/hooks.json:8,19,30` (`${PLUGIN_ROOT}`, hand-maintained)
-- `.claude/settings.json:8,18,28` (this repo's dogfood copy)
+- `claude-plugin/hooks/hooks.json:8`, `claude-plugin/hooks/hooks.json:18`,
+  `claude-plugin/hooks/hooks.json:28` (`${CLAUDE_PLUGIN_ROOT}`, hand-maintained)
+- `codex-plugin/hooks/hooks.json:8`, `codex-plugin/hooks/hooks.json:19`,
+  `codex-plugin/hooks/hooks.json:30` (`${PLUGIN_ROOT}`, hand-maintained)
+- `.claude/settings.json:8`, `.claude/settings.json:18`, `.claude/settings.json:28` (this repo's dogfood copy)
 
 ## What's broken
 

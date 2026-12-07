@@ -27,7 +27,7 @@ definition_of_done: |
 - `goc/install.py:399-413` — `_load_agent_shim` builds `GuidanceBlock` tuples from `manifest["guidance"]` and assigns them to the shim
 - `goc/templates/agents/claude/manifest.json:17-23` — declares the block the engine never reads
 - `goc/templates/agents/codex/manifest.json:13` — declares `guidance: []`
-- `goc/install.py:140-141, 136-140` — the actual briefing flow reads from module-level constants `AGENTS_GUIDANCE` / `CLAUDE_GUIDANCE`, not from the per-agent shim
+- `goc/install.py:140-141`, `goc/install.py:165-169` — the actual briefing flow reads from module-level constants `AGENTS_GUIDANCE` / `CLAUDE_GUIDANCE`, not from the per-agent shim
 
 ## What's broken
 

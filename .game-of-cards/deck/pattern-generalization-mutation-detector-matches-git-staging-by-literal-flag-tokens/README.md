@@ -43,7 +43,7 @@ The matcher tokenizes the Bash command with `shlex.split`, then tests
 each token for **exact equality** against a flat set of flag spellings:
 
 ```python
-# goc/templates/hooks/pattern_generalization_check.py:44-46, 64-70
+# goc/templates/hooks/pattern_generalization_check.py:45-47, goc/templates/hooks/pattern_generalization_check.py:74-80
 _BROAD_STAGING_FLAGS = frozenset(
     {"-A", "-p", "-u", "--all", "--update", "--patch"}
 )

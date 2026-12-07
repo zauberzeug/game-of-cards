@@ -156,7 +156,7 @@ prior art in `_detect_installed_surfaces`'s docstring on agent-exclusive markers
 ## Fix (pending decision)
 
 Per the chosen option, rewrite `AGENT_SIGNAL_PATHS` and/or
-`_detect_agent_surfaces` at `goc/install.py:51`/`:396`, add regression coverage
+`_detect_agent_surfaces` at `goc/install.py:51`/`goc/install.py:453`, add regression coverage
 mirroring `reproduce.py`'s two cases plus a fresh-Codex positive case, and
 reconcile the `goc install --help` "auto-detect Claude/Codex project markers"
 wording (`goc/cli.py`) if the contract changes. **Do not apply until the gate is

@@ -24,7 +24,7 @@ definition_of_done: |
 - `goc/engine.py:6031-6041` — `_git_auto_commit`'s `exclude_draft` filter.
 - `goc/engine.py:7263-7266` — `_cmd_status`: `commit_targets = [card_dir]`
   plus `DECK_DIR / successor` for `superseded --by`.
-- `goc/engine.py:7852` / `:7463` — `_cmd_advance` / `_cmd_unadvance`:
+- `goc/engine.py:7987` / `goc/engine.py:8021` — `_cmd_advance` / `_cmd_unadvance`:
   `_git_auto_commit([DECK_DIR / title, DECK_DIR / advancer], ...)`.
 
 ## What's broken
@@ -110,7 +110,7 @@ committed trees. A human should pick which invariant bends.
 
 **Option A — commit the draft counterpart together with the edge
 (atomicity wins).** Pass `exclude_draft=False` from the two-card call
-sites at `engine.py:7266`, `:7429`, `:7463`.
+sites at `engine.py:7401`, `engine.py:7987`, `engine.py:8021`.
 
 - Pros: committed tree always validates; matches the `goc new --commit`
   precedent and the half-edge rule; smallest behavior change.

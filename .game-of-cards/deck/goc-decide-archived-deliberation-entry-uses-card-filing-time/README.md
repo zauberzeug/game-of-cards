@@ -58,8 +58,8 @@ log_path.write_text(existing.rstrip("\n") + sep + "\n\n".join(entries))
 Every other log writer in the engine uses the now-of-writing
 convention:
 
-- `_cmd_attest` (`engine.py:5806, 3898-3901`) — `today = _utc_now_iso()`
-- `_cmd_done` / `_cmd_done_bundle` (`engine.py:3260, 3283, 3344`) — `now = _utc_now_iso()`
+- `_cmd_attest` (`engine.py:7113`, `engine.py:7198-7201`) — `today = _utc_now_iso()`
+- `_cmd_done` / `_cmd_done_bundle` (`engine.py:5740`, `engine.py:5770`, `engine.py:5851`) — `now = _utc_now_iso()`
 - `_cmd_move` (`engine.py:4547-4551`) — `now = _utc_now_iso()`
 - The sibling `decision recorded` entry one line below (line 4604)
 

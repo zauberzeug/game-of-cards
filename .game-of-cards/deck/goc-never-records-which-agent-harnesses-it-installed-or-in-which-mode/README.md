@@ -132,7 +132,7 @@ one. The footprint signal is the upgrade card's option 4.
   tests all change together.
 - Preview: `goc/install.py:1943-1944` pins only `if "claude" in agents`.
   `goc/install.py:468-488` reads the record before the skill-tree folders.
-  `goc/install.py:2094-2100`, `:2139` and `:2212` read and re-pin from it.
+  `goc/install.py:2094-2100`, `goc/install.py:2139` and `goc/install.py:2212` read and re-pin from it.
   `goc/engine.py:1480` applies the `plugin` skip to `.claude/skills` only.
   The `skills_source` section of `AGENTS.md` is rewritten to match.
 

@@ -26,7 +26,8 @@ definition_of_done: |
 
 - `goc/engine.py:4965-4999` — `_git_auto_commit` docstring and draft filter
 - `goc/engine.py:4569-4574` — the hardcoded filename pair
-- `goc/engine.py:6070, 5489, 5660, 5917, 5939, 5954, 6283` — the seven
+- `goc/engine.py:7401`, `goc/engine.py:7453`, `goc/engine.py:7662`, `goc/engine.py:7956`,
+  `goc/engine.py:7987`, `goc/engine.py:8021`, `goc/engine.py:8392` — the seven
   callers: `_cmd_status`, `_cmd_publish`, `_cmd_new`, `_cmd_wait`,
   `_cmd_advance`, `_cmd_unadvance`, `_cmd_decide`
 - `goc/templates/skills/create-card/SKILL.md` § Step 6 and § Step 7 — the

@@ -64,13 +64,13 @@ All in `_cmd_default`, `goc/engine.py`:
 
 | View | Reads today | Code |
 |---|---|---|
-| table, `--json` | query result | `:4539` `filtered = run_query()` |
-| zero-match line | query result, drafts counted | `:4583` `run_query(include_drafts=True)` |
-| leverage line, gated half | query scope, own lifecycle rule | `:4612` `filter_cards(cards, status=None, **scope)` |
-| `--board` | whole deck unless `--status`, `--done` or `--worker` | `:4543` `board_cards = filtered if (status_filter_explicit or args.worker) else cards` |
-| `ACTIVE:` banner | `--worker` only | `:4593` `notice_cards = ([t for t in cards if args.worker.lower() in ...] if args.worker else cards)` |
+| table, `--json` | query result | `goc/engine.py:5130` `filtered = run_query()` |
+| zero-match line | query result, drafts counted | `goc/engine.py:5174` `run_query(include_drafts=True)` |
+| leverage line, gated half | query scope, own lifecycle rule | `goc/engine.py:5203` `filter_cards(cards, status=None, **scope)` |
+| `--board` | whole deck unless `--status`, `--done` or `--worker` | `goc/engine.py:5134` `board_cards = filtered if (status_filter_explicit or args.worker) else cards` |
+| `ACTIVE:` banner | `--worker` only | `goc/engine.py:5184` `notice_cards = ([t for t in cards if args.worker.lower() in ...] if args.worker else cards)` |
 
-The `scope` dict at `:4482` holds stages, contribution, tags, advances,
+The `scope` dict at `goc/engine.py:5073` holds stages, contribution, tags, advances,
 advanced_by and worker. Instance 5's fix added it, and it is the first
 shared piece. `run_query` and the leverage line read it. The board reads
 it only when `--status`, `--done` or `--worker` is given, and the banner
@@ -148,7 +148,7 @@ each filter, and fails on any ignore that is not declared.
   and banner contracts decided first.
 - **Preview:** `goc/engine.py:5134` becomes
   `board_cards = filter_cards(cards, status=status, **scope)` (or the
-  board option chosen). `:4593` becomes
+  board option chosen). `goc/engine.py:5184` becomes
   `filter_cards(cards, status=None, worker=args.worker)` with the
   banner's exception declared, or `filter_cards(cards, status=None, **scope)`.
   New test file `tests/test_query_views_share_scope.py`.

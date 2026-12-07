@@ -196,8 +196,8 @@ named for the DoD. The vendored parser types a hand-written `summary: yes`
 as `True`, `summary: 2027` as `2027` and `summary: [WIP]` as `['WIP']`, and
 `goc validate` rejects each one (`summary: must be a string`). The views
 crash before anyone gets that far, because `t.summary.splitlines()`
-(`:4103`, `goc -v`), `entry["summary"].splitlines()` (`:8334`, `goc triage`)
-and `(… .summary or "").strip()` (`:5582` `goc quality-pass`, `:8065`
+(`goc/engine.py:4103`, `goc -v`), `entry["summary"].splitlines()` (`goc/engine.py:8469`, `goc triage`)
+and `(… .summary or "").strip()` (`goc/engine.py:5582` `goc quality-pass`, `goc/engine.py:8200`
 `goc decide`'s re-scope notice) all assume a string. `goc decide` crashes
 *after* writing the lowered gate. Surfaced by the 2026-12-07 audit's hunter
 agent and re-run by its filing pass in a scratch deck with `summary: yes`.

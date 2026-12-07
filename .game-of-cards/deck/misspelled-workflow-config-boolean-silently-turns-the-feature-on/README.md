@@ -14,7 +14,7 @@ definition_of_done: |
   - [ ] PROCESS: Decision recorded in the body's `## Decision required` section (silent, matching `get_skills_source`, vs warn-once-per-key on stderr) and the gate lowered to `none`. The fall-back-to-default *direction* is already settled by precedent and is not re-litigated here.
   - [ ] TDD: `reproduce.py` exits zero — no misspelling in its table coerces to the opposite of the intent, and neither end-to-end symptom (armed `claim_push`, silently-still-on `auto_commit`) reproduces.
   - [ ] TDD: a regression test under `tests/` drives `_coerce_config_bool` over the recognized true set, the recognized false set, and at least three unrecognized scalars, asserting the chosen behaviour for each — including that `default=False` keys cannot be turned on by an unrecognized value.
-  - [ ] MECHANICAL: `_coerce_config_bool` returns the caller's `default` for an unrecognized value, matching `get_skills_source` (`goc/engine.py:6546`); if the decision picks warn-once, the diagnostic names the offending key and value (`workflow.claim_push`, `'nope'`), which means the three call sites at `goc/engine.py:5189`, `:5156` and `:5210` pass their key name in — no call site may report a bare "invalid boolean".
+  - [ ] MECHANICAL: `_coerce_config_bool` returns the caller's `default` for an unrecognized value, matching `get_skills_source` (`goc/engine.py:6546`); if the decision picks warn-once, the diagnostic names the offending key and value (`workflow.claim_push`, `'nope'`), which means the three call sites at `goc/engine.py:6295`, `goc/engine.py:6325` and `goc/engine.py:6385` pass their key name in — no call site may report a bare "invalid boolean".
   - [ ] MECHANICAL: non-string non-bool values (a list, a mapping, a float) reach the same path as an unrecognized string — the fallback must not stay `bool(value)` for them either; mirror `get_skills_source`'s `isinstance(value, str)` guard.
   - [ ] MECHANICAL: `goc/templates/game_of_cards/config.yaml` states the accepted spellings beside `auto_commit` (line 30) so the vocabulary is discoverable without reading the engine; this repo's own `.game-of-cards/config.yaml` is user-owned and is NOT rewritten by the fix.
   - [ ] TDD: `uv run goc validate` clean and `uv run python -m unittest discover -s tests` green.
@@ -25,7 +25,7 @@ definition_of_done: |
 ## Location
 
 - `_coerce_config_bool` — `goc/engine.py:6133-6144` (the fallback)
-- `auto_commit_enabled` — `goc/engine.py:5189` (`default=True`)
+- `auto_commit_enabled` — `goc/engine.py:6295` (`default=True`)
 - `_enforce_closure_on_integration_or_exit` — `goc/engine.py:6325` (`default=False`)
 - `claim_push_enabled` — `goc/engine.py:6379` (`default=False`)
 - the "auto_commit is disabled" warning that never fires — `goc/engine.py:5193`
@@ -234,8 +234,8 @@ says so on purpose. But the two readers are not quite symmetric:
 
 Whichever is picked, a warn path needs the key name, which
 `_coerce_config_bool` does not currently receive — so the decision also
-settles whether the three call sites (`goc/engine.py:5189`, `:5156`,
-`:5210`) pass a label in, or whether the reader moves up into
+settles whether the three call sites (`goc/engine.py:6295`, `goc/engine.py:6325`,
+`goc/engine.py:6385`) pass a label in, or whether the reader moves up into
 `load_deck_config` and validates the whole `workflow` block at load time.
 
 If the answer is "silent, matching `get_skills_source`", the fix collapses

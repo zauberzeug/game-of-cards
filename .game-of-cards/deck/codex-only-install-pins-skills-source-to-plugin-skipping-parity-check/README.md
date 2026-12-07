@@ -33,14 +33,14 @@ definition_of_done: |
 - `goc/install.py:606`: `_should_use_local_skills` returns
   `agent != "claude" or local_skills`, so Codex is vendored on every install,
   whatever the flag says.
-- `goc/engine.py:1480`: `validate_skill_dir_parity` returns `[]` when
+- `goc/engine.py:1720`: `validate_skill_dir_parity` returns `[]` when
   `effective_skills_source() == "plugin"`, before its loop over
-  `.claude/skills` and `.codex/skills` (`:1488`). The docstring gives a reason
+  `.claude/skills` and `.codex/skills` (`goc/engine.py:1728`). The docstring gives a reason
   for skipping `.claude/skills/` and none for `.codex/skills/`.
 - `goc/engine.py:1737-1739`: the drift message tells both trees to run
   `goc upgrade --keep-local-skills` or to "set `skills_source: plugin` … to
   skip this check".
-- `goc/install.py:2139`, `:2212`: `goc upgrade` reads and re-pins the key only
+- `goc/install.py:2139`, `goc/install.py:2212`: `goc upgrade` reads and re-pins the key only
   `if "claude" in agents`, so no Codex upgrade ever revisits it.
 - `AGENTS.md:342-351`: the section is titled "which install path owns
   `.claude/skills/`", but its table says `plugin` makes `goc validate` skip
@@ -112,8 +112,8 @@ vendored whenever it exists, which every install makes true today.
   the Codex check needs a signal of its own, and this reading must grow one
   then. Consumers whose Codex tree has already drifted see `goc validate` fail
   until they run `goc upgrade`.
-- Preview: at `goc/engine.py:1480` the `plugin` skip moves inside the loop and
-  skips only `.claude/skills`. The Codex tree's message at `:1497-1499` drops
+- Preview: at `goc/engine.py:1720` the `plugin` skip moves inside the loop and
+  skips only `.claude/skills`. The Codex tree's message at `goc/engine.py:1737-1739` drops
   the `skills_source: plugin` escape and points at plain `goc upgrade`, which
   resyncs `.codex/skills/` in every mode. `AGENTS.md:350-351` says the key
   covers Claude only and that `--local-skills` does not change it on a
@@ -136,9 +136,9 @@ its own value.
   validator and every doc that names the key, and repos already pinned to the
   single value need a migration. All of that describes a Codex mode that has
   only one possible value today.
-- Preview: `goc/engine.py:6546` and `:5808` read a per-host value;
-  `goc/install.py:1832` writes one; `:1943` pins Codex from
-  `local_skills_agents`; `:2139` and `:2212` re-pin for Codex too; the loop at
+- Preview: `goc/engine.py:6621` and `goc/engine.py:6692` read a per-host value;
+  `goc/install.py:1832` writes one; `goc/install.py:1943` pins Codex from
+  `local_skills_agents`; `goc/install.py:2139` and `goc/install.py:2212` re-pin for Codex too; the loop at
   `goc/engine.py:1728` picks each tree's value.
 
 **Recommendation:** Option A, decided together with
@@ -158,7 +158,7 @@ Root: [goc-never-records-which-agent-harnesses-it-installed-or-in-which-mode](..
 asks whether `goc install` should record install state at all. Its smallest
 form is Option A here, plus writing the pin only when Claude is installed.
 Its full form is Option B here. Either way, the validator scope at
-`goc/engine.py:1480` comes first.
+`goc/engine.py:1720` comes first.
 
 ## Reproduce
 

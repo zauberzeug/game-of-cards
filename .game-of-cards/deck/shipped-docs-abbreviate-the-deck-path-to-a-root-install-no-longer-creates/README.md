@@ -26,13 +26,13 @@ definition_of_done: |
   executable ones:
   - `finish-card/SKILL.md:59` — ``Run `uv run python deck/<title>/reproduce.py` ``
   - `create-card/SKILL.md:208` — ``Run via `uv run python deck/<title>/reproduce.py` ``
-  - `create-card/SKILL.md:188`, `audit-deck/SKILL.md:131,195` — tell the author
+  - `create-card/SKILL.md:188`, `audit-deck/SKILL.md:138`, `audit-deck/SKILL.md:202` — tell the author
     to *write* `deck/<title>/reproduce.py`
 - `goc/templates/game_of_cards/config.yaml:4` — ``records their results in
   `deck/<title>/log.md` ``
 - Descriptive sites (`card-schema/SKILL.md:32` layout diagram,
-  `deck/reference.md:19,32`, `advance-card/reference.md:52`,
-  `finish-card/SKILL.md:68,101`, …) make up the rest.
+  `deck/reference.md:19`, `deck/reference.md:32`, `advance-card/reference.md:52`,
+  `finish-card/SKILL.md:68`, `finish-card/SKILL.md:101`, …) make up the rest.
 
 ## What's broken
 

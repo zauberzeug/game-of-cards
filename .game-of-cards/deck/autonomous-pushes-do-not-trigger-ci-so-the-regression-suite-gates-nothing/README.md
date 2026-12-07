@@ -56,7 +56,7 @@ definition_of_done: |
   the gate for code correctness.
 - `.github/workflows/pull-card.yml:56` — `actions/checkout@v6` with default
   `persist-credentials: true`, which leaves the default `GITHUB_TOKEN` in the
-  git remote; `:116` — `GH_TOKEN: ${{ github.token }}`. The agent's `git push`
+  git remote; `.github/workflows/pull-card.yml:124` — `GH_TOKEN: ${{ github.token }}`. The agent's `git push`
   therefore authenticates as `GITHUB_TOKEN`.
 
 ## What's broken

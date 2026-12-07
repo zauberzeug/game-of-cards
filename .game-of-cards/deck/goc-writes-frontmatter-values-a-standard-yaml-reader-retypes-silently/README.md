@@ -61,7 +61,7 @@ Supporting sites:
 | `goc/engine.py:491` | `_opens_with_yaml_indicator` — opening-character legality |
 | `goc/engine.py:508` | `_parser_coerces_scalar` — coercion, derived from `yaml_lite`'s recognizers |
 | `goc/engine.py:536` | `_emit_worker` — the reachable caller (`worker.where`) |
-| `goc/_vendor/yaml_lite.py:43,51-53` | `_INT_RE`, `_NULL_SET`, `_TRUE_SET`, `_FALSE_SET` — the only recognizers the coercion term knows |
+| `goc/_vendor/yaml_lite.py:43`, `goc/_vendor/yaml_lite.py:51-53` | `_INT_RE`, `_NULL_SET`, `_TRUE_SET`, `_FALSE_SET` — the only recognizers the coercion term knows |
 
 ## What's broken
 

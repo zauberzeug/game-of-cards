@@ -48,7 +48,7 @@ separately in each mechanism — and the drift checks share a recurring
 orphan directories invisible to `--check`. A related drift-check
 *completeness* gap: `port_skills_to_openclaw.py:360` reports only
 `<orphan>/SKILL.md` for an orphaned ported dir, while the write path
-(`:360`, `shutil.rmtree(orphan)`) removes the whole dir including
+(`port_skills_to_openclaw.py:441`, `shutil.rmtree(orphan)`) removes the whole dir including
 sibling assets — so `--check` still fires (exit 1) but under-lists which
 files a re-port deletes (see `log.md` 2026-06-22 for the probe).
 

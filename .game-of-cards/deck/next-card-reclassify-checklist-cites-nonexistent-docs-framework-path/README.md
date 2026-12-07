@@ -50,7 +50,13 @@ The path is residue from goc's pre-extraction life inside the phasor research-fr
 > `docs/framework/*.md` — phasor's framework docs aren't shipped by goc. Goc-shipped skills *read* them (`!`cat docs/framework/axioms.md``); the `!`cat`` paths move to `hooks/<skill>.md` (Category 1 + Category 7).
 > — `.game-of-cards/deck/package-pyproject-and-pypi-release/audit_catalogue.md:275`
 
-That audit migrated the `!`cat docs/framework/...`` priming reads in `extend-deck/SKILL.md` into project-local hooks correctly. The same audit (line 166) flagged `next-card/SKILL.md:3,25,50,51,102` for similar rewording — but line 117 in today's file (post-rename / re-ordering) was either missed or regressed in a later edit. The prescriptive path is still in the goc-shipped template.
+That audit migrated the `!`cat docs/framework/...`` priming reads in `extend-deck/SKILL.md` into project-local hooks correctly. The same audit flagged the next-card skill for similar rewording; line 166 of its catalogue records the lines as they stood then:
+
+```text
+next-card/SKILL.md:3,25,50,51,102
+```
+
+But line 117 in today's file (post-rename / re-ordering) was either missed or regressed in a later edit. The prescriptive path is still in the goc-shipped template.
 
 ## Why it matters
 

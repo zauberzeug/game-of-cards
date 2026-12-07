@@ -67,11 +67,11 @@ metadata describing code that was never imported.
 
 Downstream consumers of the lie:
 
-- `goc/install.py:1565` and `:1825` — `.goc-version` stamped with the wrong
+- `goc/install.py:1937` and `goc/install.py:2222` — `.goc-version` stamped with the wrong
   version on install/upgrade.
 - `goc/install.py:33` — `GOC_BEGIN = f"<!-- BEGIN GOC v{__version__} -->"`,
   so the AGENTS.md marker block advertises the wrong version.
-- `goc/install.py:2144`/`:1764` — the upgrade short-circuit
+- `goc/install.py:2144`/`goc/install.py:2153` — the upgrade short-circuit
   `existing == __version__` → `"already at goc {__version__} — nothing to
   do."` Worst case: a repo stamped by a pip-installed 0.0.20 CLI runs
   `goc upgrade` through the 0.0.27 plugin wrapper; `__version__` resolves to

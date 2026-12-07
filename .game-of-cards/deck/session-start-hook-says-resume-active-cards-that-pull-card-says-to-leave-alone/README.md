@@ -25,7 +25,8 @@ definition_of_done: |
 - `goc/templates/hooks/deck_session_start.py:472`: the reminder for every
   `status: active` card with `human_gate: none` and no live wait.
 - `openclaw-plugin/index.ts:730`: the same reminder in the OpenClaw port.
-- `goc/templates/skills/pull-card/SKILL.md:36-38` and `:60`: the soft-lock
+- `goc/templates/skills/pull-card/SKILL.md:36-38` and
+  `goc/templates/skills/pull-card/SKILL.md:64`: the soft-lock
   rule, and "the soft lock against parallel sessions".
 - `goc/templates/skills/next-card/SKILL.md:38-40`: the same rule for the
   picker.

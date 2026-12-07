@@ -22,23 +22,25 @@ definition_of_done: |
 ## Location
 
 - `openclaw-plugin/index.ts:715` — `session_start`: reads `ctx.projectDir`
-  (`:716`), delivers through `ctx.notify` / `ctx.appendSystemContext`
-  (`:745`, `:747`).
+  (`openclaw-plugin/index.ts:716`), delivers through `ctx.notify` / `ctx.appendSystemContext`
+  (`openclaw-plugin/index.ts:745`, `openclaw-plugin/index.ts:747`).
 - `openclaw-plugin/index.ts:763` — `before_prompt_build`: reads
-  `ctx.userPrompt` (`:764`), delivers through `ctx.appendSystemContext`
-  (`:773`) or `ctx.prependSystemContext`.
+  `ctx.userPrompt` (`openclaw-plugin/index.ts:764`), delivers through `ctx.appendSystemContext`
+  (`openclaw-plugin/index.ts:773`) or `ctx.prependSystemContext`.
 - `openclaw-plugin/index.ts:797` — `agent_end`: reads `ctx.projectDir`
-  (`:798`) and `ctx.toolCalls` / `ctx.events.toolCalls` (`:808`), delivers
-  through `ctx.notify` / `ctx.appendSystemContext` (`:819`, `:821`).
+  (`openclaw-plugin/index.ts:798`) and `ctx.toolCalls` / `ctx.events.toolCalls` (`openclaw-plugin/index.ts:808`), delivers
+  through `ctx.notify` / `ctx.appendSystemContext` (`openclaw-plugin/index.ts:819`, `openclaw-plugin/index.ts:821`).
 - The SDK side, in `openclaw@2026.5.7` (the version
   `openclaw-plugin/package-lock.json` pins; `npm ci` in `openclaw-plugin/`
   installs it):
-  - `dist/plugin-sdk/src/plugins/hook-types.d.ts:553,562,579` — handler
+  - `dist/plugin-sdk/src/plugins/hook-types.d.ts:553`,
+    `dist/plugin-sdk/src/plugins/hook-types.d.ts:562`,
+    `dist/plugin-sdk/src/plugins/hook-types.d.ts:579` — handler
     signatures.
   - `hook-before-agent-start.types.d.ts:17-36` — the prompt-build event and
     result.
   - `dist/hook-runner-global-CCAcWVdN.js:304-336` — `runModifyingHook`.
-  - `:280-298` — `runVoidHook`.
+  - `dist/hook-runner-global-CCAcWVdN.js:280-298` — `runVoidHook`.
 
 ## What's broken
 
