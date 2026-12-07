@@ -32,3 +32,21 @@ This settles nothing for the family beyond config.yaml: JSON settings and
 the canonical-tags blocks still follow their per-site guards. Reproducer:
 none. Verdict: two of the three outstanding sites changed shape; the
 A/B/C pick still needs a human re-read. Gate unchanged.
+
+## 2026-12-07T02:05:32Z — Dashboard corrected to the re-check entries
+
+The 2026-11-09 and 2026-11-30 entries recorded the code moving under all
+three outstanding sites, but the summary still said "three more unguarded
+callsites are still on disk". Read in HEAD on `efe401a9`: `load_deck_config`
+returns `_read_config_file(path)`, which raises `DeckConfigError` on a file
+that parses to anything but a mapping. The shared-deck probe
+(`_shared_deck_request`) reads through the same function and guards
+`workflow` with `isinstance(_, dict)`. The canonical-tags loader wraps the
+parse in `try/except` and skips a non-mapping block. No reproducer exists.
+Verdict: evidence rotted for the instance list; the family question (A vs
+B/C for future loaders) stands — left at its gate for a human to re-scope
+or retire. Rewrote the summary, renamed the instance section to say it is
+as filed, and opened `## Decision required` with a status line. Options,
+DoD, gate and tags unchanged. This pass's citation repair moved four of the
+card's numbers to HEAD; `engine.py:135` and `goc/engine.py:466-471` were
+declined (anchor text absent).

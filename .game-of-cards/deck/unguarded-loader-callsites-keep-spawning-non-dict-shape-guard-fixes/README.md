@@ -1,6 +1,6 @@
 ---
 title: unguarded-loader-callsites-keep-spawning-non-dict-shape-guard-fixes
-summary: "Every `json.loads` / `yaml.safe_load` callsite that goes on to call dict methods on the result without an `isinstance(_, dict)` guard will crash with a raw `AttributeError` when the input is valid-but-wrong-shape (`null`, list, scalar). Two closed sibling cards have already patched specific callsites — `parse_frontmatter` (YAML frontmatter) and `_merge_claude_settings` / `_strip_goc_settings_entries` (JSON settings) — and three more unguarded callsites are still on disk (`load_deck_config`, `_resolve_deck_dir`'s config-probe, the canonical-tags fenced-YAML loader). The family will keep spawning per-site guard fixes until either the loaders reject the wrong shape at the source or every caller routes through a shared shape-coercing helper."
+summary: "Every `json.loads` / `yaml.safe_load` callsite that goes on to call dict methods on the result without an `isinstance(_, dict)` guard crashes with a raw `AttributeError` when the input is valid-but-wrong-shape (`null`, list, scalar). The three callsites this card listed as outstanding are all guarded in HEAD: the canonical-tags fenced-YAML loader by a per-site guard (a closed sibling, July 2026), and both config.yaml readers — `load_deck_config` and the shared-deck probe — by `_read_config_file` since 2026-11-30, which rejects a non-mapping file at the source. What stays open is the family decision for loaders added from here on — a shared shape-checking helper (A) or per-site guards (B/C) — so a human can re-scope the card to A or retire it."
 status: open
 stage: null
 contribution: medium
@@ -61,11 +61,17 @@ traceback with no recovery path for the user.
    `isinstance(_, dict)` guards. Closed 2026-05-30 under Approach B
    precedent (per-callsite guard).
 
-## Outstanding unguarded callsites
+## Callsites outstanding at filing — all guarded since
 
-A `grep -n "json.loads\|yaml.safe_load" goc/*.py` against the current
-tree surfaces three more user-editable-input callsites with the same
-shape:
+All three are guarded in HEAD (2026-12-07): #3 by its closed sibling's
+per-site guard, and #1 (first guarded per-site in July) and #2 by
+`_read_config_file`, the one config.yaml reader, which raises
+`DeckConfigError` on a non-mapping file. The code below is as filed;
+`log.md` has the re-checks.
+
+At filing, a `grep -n "json.loads\|yaml.safe_load" goc/*.py` against the
+then-current tree surfaced three more user-editable-input callsites with the
+same shape:
 
 ### 1. `load_deck_config` — `goc/engine.py:6488-6505`
 
@@ -165,6 +171,10 @@ by a single "load discipline" decision, or kept separate — the
 decision section below names that explicitly.
 
 ## Decision required
+
+Status 2026-12-07: every callsite this card listed as outstanding is
+guarded in HEAD, so the choice now governs only loaders added from here on
+(see the summary).
 
 Pick one of three approaches and record the choice + rationale in
 `log.md`:
