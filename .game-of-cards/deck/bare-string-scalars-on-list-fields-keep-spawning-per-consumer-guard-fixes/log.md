@@ -101,3 +101,15 @@ ranges already open on. The 2026-08-10 pass (`69e1e4f2`) anchored the
 later-authored cite at the creating commit and moved it onto an argparse
 `help="Filter to cards advanced by this title."` line; the two ranges were
 restored by hand afterwards, the summary cite never was.
+
+## 2026-12-07T01:20:00Z — Unfixed `Card.summary` site added by an audit-deck pass
+
+The round's general-purpose hunter agent found that `Card.summary`
+(`goc/engine.py:1240-1242`) passes a truthy non-string through `or ""`.
+`summary: yes`, `2027` or `[WIP]` then crashes `goc -v`, `goc triage`,
+`goc quality-pass` and `goc decide`'s re-scope notice, the last one after
+the lowered gate is already on disk. The filing pass re-ran all four in a
+scratch deck. Per create-card's dedup rule for gated cards, this is
+evidence for this umbrella rather than a card filed beside it. It was
+written into the body section "A second failure mode" as the one unfixed
+render-path site of that mode. Gate and options unchanged.

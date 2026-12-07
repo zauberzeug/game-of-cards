@@ -186,8 +186,29 @@ crash with a hard `TypeError` (not silent char-iteration) before
   (same shape, different consumer). Fixed by coercing each element in the
   join.
 
-Both were fixed at their consumer (the audit's fix-through), but they
-matter to *this* card because they widen the root cause: the parser
+One render-path site of this failure mode is still **unfixed**: the
+`Card.summary` getter (`goc/engine.py:1240-1242`, `return
+self.frontmatter.get("summary") or ""`). The sibling getters
+`status` / `contribution` / `human_gate` coerce with `str(v)`, but `or ""`
+rescues only *falsy* values. That is the flaw the closed
+[verbose-table-render-crashes-on-non-string-definition-of-done](../verbose-table-render-crashes-on-non-string-definition-of-done/)
+named for the DoD. The vendored parser types a hand-written `summary: yes`
+as `True`, `summary: 2027` as `2027` and `summary: [WIP]` as `['WIP']`, and
+`goc validate` rejects each one (`summary: must be a string`). The views
+crash before anyone gets that far, because `t.summary.splitlines()`
+(`:4103`, `goc -v`), `entry["summary"].splitlines()` (`:8334`, `goc triage`)
+and `(… .summary or "").strip()` (`:5582` `goc quality-pass`, `:8065`
+`goc decide`'s re-scope notice) all assume a string. `goc decide` crashes
+*after* writing the lowered gate. Surfaced by the 2026-12-07 audit's hunter
+agent and re-run by its filing pass in a scratch deck with `summary: yes`.
+`goc -v`, `goc triage` and `goc quality-pass` exit 1 with
+`AttributeError: 'bool' object has no attribute …`. `goc decide` on a
+re-scope decision exits 1 after printing `gate decision → none`, with
+`human_gate: none` already on disk. Not yet a separate card; it belongs on
+whichever migration checklist A or B produces.
+
+Those two were fixed at their consumer (the audit's fix-through), and all
+three matter to *this* card because they widen the root cause: the parser
 accepts **any scalar shape on any field**, and each read-time consumer
 independently (and inconsistently) assumes the shape it wants — the same
 disease as the bare-string-on-list family, a different symptom.
