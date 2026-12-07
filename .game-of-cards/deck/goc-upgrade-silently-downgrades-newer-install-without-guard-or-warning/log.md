@@ -14,3 +14,23 @@ substance — a downgrade guard would sit next to `existing == __version__` at
 (`_sync_skill_tree`'s wipe is now `goc/install.py:1427`, the sentinel
 write `:2048`). Re-verify against current line numbers before working
 this card; nothing here lowers its gate.
+
+## 2026-12-07T01:53:15Z — Staleness re-check: falsifying recipe run, promoted
+
+97 days since the last re-check, so refine-deck's unverified decay applied.
+The recipe was cheap, so it ran instead of the card being parked again:
+the new `reproduce.py` (DoD item 1) installs `--local-skills` in a scratch
+repo, stamps `.goc-version` as `9.9.9`, adds a line to the vendored deck
+skill, and runs `goc upgrade` with stdin closed. On `b125da3a`: exit 0,
+`goc upgrade complete for agents: claude — 9.9.9 → 0.0.29.post1.dev18.`,
+sentinel rewritten to `0.0.29.post1.dev18`, the added skill line gone, no
+downgrade wording. `reproduce.py` exits 1.
+
+Verdict: still live, now verified. DoD item 1 checked and `unverified`
+dropped, as that item asks. `## Evidence` now carries the run, and
+`## Location` is re-anchored by reading: the equality guard
+`goc/install.py:2143-2153`, the vendored sync loop `:2204-2207`, the
+`_sync_skill_tree` wipe `:1574-1578`, and the sentinel write `:2222`. The
+guard's snippet now shows the current `and not agents_explicit` term in
+place of the removed `and not dry_run`. Gate unchanged: which guard to
+ship is still the open decision.

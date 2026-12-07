@@ -9,9 +9,9 @@ closed_at: null
 human_gate: decision
 advances: []
 advanced_by: []
-tags: [bug, api-contract, unverified]
+tags: [bug, api-contract]
 definition_of_done: |
-  - [ ] TDD: a committed `reproduce.py` scaffolds an installed repo, overwrites `.goc-version` with `9.9.9`, runs the current engine's `goc upgrade` non-interactively, and shows exit 0 + `9.9.9 → ` in stdout + the sentinel regressed with no warning token — drop the `unverified` tag when it lands.
+  - [x] TDD: a committed `reproduce.py` scaffolds an installed repo, overwrites `.goc-version` with `9.9.9`, runs the current engine's `goc upgrade` non-interactively, and shows exit 0 + `9.9.9 → ` in stdout + the sentinel regressed with no warning token — drop the `unverified` tag when it lands.
   - [ ] MECHANICAL: the chosen guard (see `## Decision required`) lands in `goc/install.py`'s `upgrade()`.
   - [ ] TDD: a regression test covers the downgrade path (refusal, warning, or flag — per the decision) and the suite passes.
   - [ ] PROCESS: `uv run goc validate` passes.
@@ -29,13 +29,13 @@ success message and no warning.
 
 ## Location
 
-- `goc/install.py:1754-1765` — the only version comparison in `upgrade()`
+- `goc/install.py:2143-2153` — the only version comparison in `upgrade()`
   is equality:
 
   ```python
   if (
       existing == __version__
-      and not dry_run
+      and not agents_explicit
       ...
   ):
       print(f"already at goc {__version__} — nothing to do.")
@@ -44,13 +44,13 @@ success message and no warning.
   No `existing > __version__` (or any ordering) check exists anywhere in
   the function.
 
-- `goc/install.py:1807-1810` — for vendored agents the sync runs with
+- `goc/install.py:2204-2207` — for vendored agents the sync runs with
   `replace = agent in local_skills_agents` →
   `_sync_agent_harness(..., replace_skills=replace)`, and `_sync_skill_tree`
-  (`goc/install.py:1239-1243`) `shutil.rmtree`s each eligible skill dir
+  (`goc/install.py:1574-1578`) `shutil.rmtree`s each eligible skill dir
   before recopying — newer vendored skills/hooks are replaced by the older
   engine's templates.
-- `goc/install.py:1825` — `(deck_dir / ".goc-version").write_text(__version__
+- `goc/install.py:2222` — `(deck_dir / ".goc-version").write_text(__version__
   + "\n")` regresses the sentinel.
 
 ## What's broken
@@ -61,16 +61,34 @@ guarantees still hold (authored `.game-of-cards/` files are preserved), yet
 the goc-owned surfaces — vendored skills, hooks, the AGENTS.md marker block,
 the sentinel — all silently regress to the older engine's payload.
 
-## Evidence (unverified — no committed reproduce.py yet)
+## Evidence
 
-A hunter agent set `.game-of-cards/deck/.goc-version` to `9.9.9` in a
-scratch repo and ran the 0.0.27 engine's `goc upgrade`: it completed with
-`goc upgrade complete for agents: claude — 9.9.9 → 0.0.27.` and the sentinel
-then read `0.0.27`. No warning, no prompt.
+`reproduce.py` scaffolds `goc install --local-skills` in a scratch repo,
+stamps `.goc-version` as `9.9.9`, appends a line to the vendored
+`.claude/skills/deck/SKILL.md` (standing in for what a newer release
+shipped), and runs this source tree's engine as `goc upgrade` with stdin
+closed. Run on 2026-12-07 against `b125da3a`:
 
-Falsification recipe: repeat that run; the defect is disproved if upgrade
-refuses, prompts, or prints any downgrade warning before rewriting the
-sentinel.
+```
+engine version (this source tree): 0.0.29.post1.dev18
+repo stamped as:                   9.9.9
+goc upgrade exit code:             0
+summary line:                      goc upgrade complete for agents: claude — 9.9.9 → 0.0.29.post1.dev18.
+.goc-version after upgrade:        0.0.29.post1.dev18
+newer vendored skill content kept: False
+downgrade warning in output:       none
+
+DEFECT PRESENT: goc upgrade rewrote 9.9.9 → 0.0.29.post1.dev18, replaced the newer vendored skill, exited 0, and warned about nothing.
+```
+
+It exits 1 while the defect is present and 0 once upgrade refuses,
+prompts, or names the downgrade before rewriting the sentinel. An earlier
+hunter run of the 0.0.27 engine printed the same
+`goc upgrade complete for agents: claude — 9.9.9 → 0.0.27.` line.
+
+Falsification recipe: run `reproduce.py`; the defect is disproved if
+upgrade refuses, prompts, or prints any downgrade warning before rewriting
+the sentinel.
 
 ## Why it matters
 

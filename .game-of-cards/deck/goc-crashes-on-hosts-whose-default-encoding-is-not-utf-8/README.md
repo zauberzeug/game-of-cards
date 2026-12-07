@@ -1,6 +1,6 @@
 ---
 title: goc-crashes-on-hosts-whose-default-encoding-is-not-utf-8
-summary: "Nothing in goc pins UTF-8: 67 `read_text`/`write_text` calls across `goc/engine.py` and `goc/install.py` omit `encoding=`, and stdout is never reconfigured, so every card/template read, write and print falls back to the host locale encoding. On a host whose default encoding is not UTF-8 the bare `goc` queue dies with `UnicodeEncodeError` on the table em-dash, and `goc install` dies with `UnicodeDecodeError` reading `AGENTS_GOC.md` — exiting 1 after leaving a half-written `.game-of-cards/` tree with no briefing and no skills. 27 of the 49 shipped template files carry characters the Windows default ANSI code page cannot encode, so the write path fails too."
+summary: "Nothing in goc pins UTF-8: 63 `read_text`/`write_text` calls across `goc/engine.py` and `goc/install.py` omit `encoding=`, and stdout is never reconfigured, so every card/template read, write and print falls back to the host locale encoding. On a host whose default encoding is not UTF-8, `goc install` dies with `UnicodeDecodeError` reading `AGENTS_GOC.md` — exiting 1 after leaving a half-written `.game-of-cards/` tree with no briefing and no skills — and in an installed repo the engine verbs exit 2 at config load, because the shipped `config.yaml` carries em-dashes and the refusal blames the file, not the host encoding; past that, the bare queue still dies with `UnicodeEncodeError` on the table em-dash. 27 of the 49 shipped template files carry characters the Windows default ANSI code page cannot encode, so the write path fails too."
 status: open
 stage: null
 contribution: high
@@ -26,16 +26,19 @@ definition_of_done: |
 ## Location
 
 - `goc/install.py:165` — `_briefing_body`, the read that kills `goc install`.
-- `goc/engine.py:4382` — `_cmd_default`, the `print` that kills the bare queue.
-- `goc/engine.py:135` — the first of 47 encoding-less text reads in the engine.
-- `goc/cli.py:35` — `main()`, the one place a process-wide UTF-8 pin could go.
+- `goc/engine.py:5213` — `_cmd_default`, the `print` that kills the bare queue.
+- `goc/engine.py:148` — `_read_config_file`, the first of 43 encoding-less
+  `read_text`/`write_text` calls in the engine. Every engine verb reads
+  `config.yaml` through it before dispatching, so on a non-UTF-8 host it is
+  now the first site to fail in an installed repo (see below).
+- `goc/cli.py:36` — `main()`, the one place a process-wide UTF-8 pin could go.
 
 ## What's broken
 
 The package never states an encoding. Every text read, every text write and
 every `print` inherits `locale.getpreferredencoding(False)`, so goc's
 behaviour is a function of the host's locale rather than of the bytes on
-disk. Two call sites stand in for sixty-seven:
+disk. Two call sites stand in for sixty-three:
 
 ```python
 # goc/install.py:165
@@ -43,7 +46,7 @@ agents_body = (templates / AGENTS_GUIDANCE.template).read_text().rstrip()
 ```
 
 ```python
-# goc/engine.py:4382
+# goc/engine.py:5213
 print("\n".join(lines))
 ```
 
@@ -53,10 +56,19 @@ UTF-8 — 38 of the 49 files under `goc/templates/` contain non-ASCII text,
 and the queue table's own column rule is an em-dash — so on any other host
 the two lines decode and encode against the wrong codec.
 
+Since `ba075461` (2026-11-30) the config read fails first. `_read_config_file`
+turns a `UnicodeDecodeError` into `DeckConfigError`, and `cli()` refuses every
+verb on it with exit 2 — so in an installed repo `goc`, `validate`, `show`,
+`new` and `--board` all stop before dispatch, because the shipped
+`config.yaml` template carries em-dashes. The refusal names the file and ends
+`Fix the file and re-run.`, though the file is valid UTF-8 and the host codec
+is what is wrong. A user who strips the non-ASCII characters to obey it then
+meets the queue's `UnicodeEncodeError` on the table em-dash above.
+
 `goc/cli.py` already knows this program runs on hosts that are not POSIX:
 
 ```python
-# goc/cli.py:38-40 — the SIGPIPE guard
+# goc/cli.py:39-41 — the SIGPIPE guard
 # Guarded for Windows (no SIGPIPE) and non-main threads
 # (signal.signal raises ValueError off the main thread).
 ```
@@ -67,7 +79,9 @@ setting an environment variable.
 
 ## Empirical evidence
 
-`uv run python .game-of-cards/deck/goc-crashes-on-hosts-whose-default-encoding-is-not-utf-8/reproduce.py`:
+`uv run python .game-of-cards/deck/goc-crashes-on-hosts-whose-default-encoding-is-not-utf-8/reproduce.py`, as filed on 2026-09-13 (the
+2026-12-07 re-run in `log.md` still exits 1; its queue line now fails at
+config load, exit 2):
 
 ```
 simulated host default encoding: ANSI_X3.4-1968
@@ -128,11 +142,12 @@ ships the corruption into the deck and into everyone else's checkout.
 
 `goc install` is the first command a consumer runs and the bare `goc` queue
 is the most-run command afterwards. Both are broken on the one host family
-whose Python default is not UTF-8, and neither failure is diagnosable from
-its output: the user sees a Python traceback naming `pathlib` and `codecs`,
-with nothing pointing at their locale.
+whose Python default is not UTF-8, and so is every other engine verb in an
+installed repo. No failure points at the locale: `install` prints a Python
+traceback naming `pathlib` and `codecs`, and the config-load refusal names
+`config.yaml` and asks for a fix to a file that is valid UTF-8.
 
-This is one root cause with 67 sites, not 67 defects, which is why it is
+This is one root cause with 63 sites, not 63 defects, which is why it is
 filed as a single architectural card rather than a per-site sweep. It is
 adjacent to but distinct from
 [goc-leaks-brokenpipeerror-when-stdout-pipe-closes-early](../goc-leaks-brokenpipeerror-when-stdout-pipe-closes-early/)
@@ -146,7 +161,7 @@ which is the argument for option (b) below.
 
 | | Option | For | Against |
 |---|---|---|---|
-| (a) | `encoding="utf-8"` on all 67 sites | Explicit at every call site; survives being imported as a library, where no entry point runs | 67-site diff across `engine.py` + `install.py`; a new call site can silently omit it again unless a guard test pins it |
+| (a) | `encoding="utf-8"` on all 63 sites | Explicit at every call site; survives being imported as a library, where no entry point runs | 63-site diff across `engine.py` + `install.py`; a new call site can silently omit it again unless a guard test pins it |
 | (b) | Pin UTF-8 once in `goc/cli.py:main` — set `PYTHONUTF8`-equivalent behaviour and `sys.stdout.reconfigure(encoding="utf-8")` | One small diff; fixes the stdout face, which (a) does not touch at all | Only covers the console-script path. `goc.engine` imported directly — by `scripts/`, by `tests/`, by the OpenClaw tool handler — keeps the host default |
 | (c) | Both | Covers every face and every entry path | Two changes to keep in step |
 
@@ -174,5 +189,5 @@ card file rather than transcode it — is a different card if anyone wants it.
 
 Determined by the decision above. Whichever option wins, the guard test in
 the DoD is the part that keeps it from regrowing: this defect exists because
-67 call sites each independently omitted one keyword argument, and nothing
+63 call sites each independently omitted one keyword argument, and nothing
 in the build has ever looked for that.
