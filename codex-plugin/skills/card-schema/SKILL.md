@@ -100,9 +100,11 @@ date-only `YYYY-MM-DD`. UTC only (`reference.md` § Timestamps).
 
 ### `summary`
 
-Optional free-form, ≤ 3 sentences, what + why (not the fix path), so
-triage views (`goc -v`) can prioritize without opening the body.
-Plain prose; renders inline. Convention, not validator-enforced.
+Free-form, ≤ 3 sentences, what + why (not the fix path), so triage
+views (`goc -v`) can prioritize without opening the body. Plain
+prose; renders inline. Required: `goc validate` rejects one that is
+missing, blank or not a string. Only a draft may leave it out (see
+`draft`).
 
 ### `stage`
 

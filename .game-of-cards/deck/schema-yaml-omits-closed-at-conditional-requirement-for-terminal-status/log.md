@@ -11,3 +11,16 @@ quoted "Validator rule is symmetric" sentence now lives only in
 not verified: `goc/schema.yaml` still lists `closed_at` flat under
 `optional_fields`.
 Gate unchanged.
+
+## 2026-12-07T04:49:49Z — Cross-reference: `summary` is conditionally required too
+
+`card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it`
+(closed 2026-12-07) corrected the card-schema skill, which had called
+`summary` optional. `validate_card` requires it on every card except a
+draft (`draft: true`), and even a draft's summary must be a non-blank
+string when present. That is the same conditional shape as `closed_at`.
+Option C's example `summary: required: false` would therefore encode the
+rule the skill just stopped teaching; a mapping that models it needs a
+draft condition, as `closed_at` needs its status condition.
+`tests/test_card_schema_summary_rule.py` now reads that rule from the
+engine. Information only; gate unchanged.
