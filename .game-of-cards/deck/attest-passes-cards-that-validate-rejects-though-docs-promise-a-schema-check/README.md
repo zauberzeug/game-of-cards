@@ -1,7 +1,7 @@
 ---
 title: attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check
 summary: "The card-schema and finish-card skills list schema validity among the GoC-wide (layer-3) closure checks that goc attest records, but no derived check by that name exists and the shipped config lists only the other three. goc attest therefore prints Attestation OK. and goc done closes a card that goc validate rejects. UNVERIFIED: re-run by the filing pass in a scratch deck; no reproduce.py yet."
-status: open
+status: active
 stage: null
 contribution: high
 created: "2026-12-07T00:57:06Z"
@@ -17,6 +17,7 @@ definition_of_done: |
   - [ ] MECHANICAL: the shipped `goc/templates/game_of_cards/config.yaml` and the card-schema / finish-card reference text name the same layer-3 checks the engine implements.
   - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # goc attest passes cards goc validate rejects, though the docs promise a schema check
