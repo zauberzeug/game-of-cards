@@ -1,7 +1,7 @@
 ---
 title: claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed
 summary: "With workflow.claim_push on, goc status <title> active runs git push origin <local branch name>, while the shipped config template and claim_push_enabled promise a push to the remote tracking branch. Two agents on per-agent branches that both track origin/main each create a same-named side branch on the remote, both print pushed, and neither is refused while origin/main still says open; a clone whose remote is not named origin fails every claim with exit 2. Push the claim to the branch's upstream, as documented."
-status: open
+status: active
 stage: null
 contribution: medium
 created: "2026-12-07T00:51:36Z"
@@ -18,6 +18,7 @@ definition_of_done: |
   - [ ] MECHANICAL: the `claim_push_enabled` docstring, the `goc/templates/game_of_cards/config.yaml` comment and `goc/templates/skills/kickoff/reference.md` § Multi-team coordination opt-ins state where the claim goes, including what happens on a branch with no upstream.
   - [ ] MECHANICAL: this card's row in the instance list of `doc-accuracy-guards-are-opt-in-per-claim-and-new-doc-facts-keep-missing-them` names the guard test and the closure date.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass; the plugin engine mirrors are synced.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # claim_push publishes claims to `origin/<local branch>`, not the branch's tracking branch
