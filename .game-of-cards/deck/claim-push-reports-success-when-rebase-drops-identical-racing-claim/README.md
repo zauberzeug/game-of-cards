@@ -20,31 +20,32 @@ definition_of_done: |
 
 # claim_push reports success when the rebase drops an identical racing claim
 
-The claim-race abort in `_git_claim_push_with_retry` fires only when `git
-rebase origin/<branch>` exits nonzero. When the racing claims are
+The claim-race abort in `_git_claim_push_with_retry` fires only when the
+rebase onto the branch's upstream (`git rebase origin/main` for a branch
+tracking `origin/main`) exits nonzero. When the racing claims are
 *patch-identical* — two workers claiming the same card with the same
 worker identity, e.g. two scheduled runners both auto-populating `worker:
 {who: claude[bot]}` — the rebase deduplicates the local commit via
 patch-id and exits 0, the follow-up push reports "Everything up-to-date",
-and the function prints `pushed (after rebase)` and returns True. The
-loser's claim commit no longer exists, no abort fires, and the second
-agent proceeds to work an already-claimed card — the precise double-work
-race the claim protocol was designed to stop.
+and the function prints `pushed to origin/main (after rebase)` and returns
+True. The loser's claim commit no longer exists, no abort fires, and the
+second agent proceeds to work an already-claimed card — the precise
+double-work race the claim protocol was designed to stop.
 
 ## Location
 
-- `goc/engine.py:6438` — `if rebase.returncode != 0:` (the only race detection)
-- `goc/engine.py:6474` — `print("  pushed (after rebase)"); return True` (no post-rebase check that the local claim commit survived)
+- `goc/engine.py:6513` — `if rebase.returncode != 0:` (the only race detection)
+- `goc/engine.py:6549` — `report_pushed(after_rebase=True); return True`, which prints `pushed to <upstream> (after rebase)` (no post-rebase check that the local claim commit survived)
 
 ## What's broken
 
 ```python
-rebase = subprocess.run(["git", "rebase", f"origin/{branch}"], ...)
+rebase = subprocess.run(["git", "rebase", target.tracking], ...)  # the branch's upstream
 if rebase.returncode != 0:
-    ... abort + "claim race — already claimed by {other!r}" ...
-push2 = subprocess.run(["git", "push", "origin", branch], ...)
+    ... abort + "claim race — already claimed by {other!r} on {where}" ...
+push2 = subprocess.run(push_argv, ...)  # git push <remote> HEAD:<upstream ref>
 if push2.returncode == 0:
-    print("  pushed (after rebase)")
+    report_pushed(after_rebase=True)  # "  pushed to <upstream> (after rebase)"
     return True
 ```
 

@@ -231,3 +231,23 @@ Every verdict and crash is recorded in that card's `Staleness re-check`
 entry. The four reproducers this pass landed follow the contract, each with a
 positive control: the plugin-mirror, backfill and legacy-deck parks, and the
 new parallel-commit citation card.
+
+## 2026-12-14T01:55:43Z — Refine-deck staleness re-check: one more inverted reproducer, broken in setup
+
+The 2026-12-14 stale-parks scan re-ran two gated reproducers. The one for
+`dod-100-percent-derived-check-passes-free-form-dod-that-goc-done-refuses`
+is on contract (exit 1, defect printed).
+`claim-push-reports-success-when-rebase-drops-identical-racing-claim/reproduce.py`
+is inverted (it returns 0 on `DEFECT CONFIRMED`) and its fixture no longer
+reaches the defect, for three reasons that each came from the engine after
+filing: `goc new` refuses without a deck, a claim refuses to release a
+summary-less draft, and `41ec6a02` reworded the success line it matches to
+`pushed to <upstream> (after rebase)`. A scratch copy that fixes only those
+three still prints the defect.
+
+The combination is the worst reading this card's contract guards against.
+On an inverted script, exit 1 is the "defect no longer fires" branch, so a
+broken fixture prints `Defect no longer fires (or output shape changed)` and
+reads as a fix. A pass that trusted the exit code would have reported a live
+claim race as resolved. The verdict and the three setup fixes are in that
+card's `Staleness re-check` entry; the shipped script is unchanged.
