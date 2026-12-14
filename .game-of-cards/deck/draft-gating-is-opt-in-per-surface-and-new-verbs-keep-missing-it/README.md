@@ -38,7 +38,7 @@ definition_of_done: |
 - `goc/engine.py:7754` ff. (`_cmd_decide`) — the only guard is
   `if t.human_gate == "none"`; no draft guard (contrast
   `_cmd_status`'s draft refusal for superseded/disproved at
-  `engine.py:7211`). The unconditional next-step at `engine.py:8251`:
+  `engine.py:7346`). The unconditional next-step at `engine.py:8386`:
 
   ```python
   print("Next: gate lowered to none — any agent can now claim this card. goc to see the queue.")

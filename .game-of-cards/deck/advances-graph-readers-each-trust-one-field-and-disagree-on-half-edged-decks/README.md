@@ -34,7 +34,7 @@ Every reader of the advances relation picks one of its two fields:
 | `validate_epic_edge_direction` (`BACKWARDS_EPIC_EDGE`) | `advances` | `goc/engine.py:2746` |
 | `filter_cards` for `--advances` | `advances` | `goc/engine.py:3703` |
 | `dependency_blockers`, readiness and the `awaiting:` line | `advanced_by` | `goc/engine.py:3066` |
-| the `advanced-by-closed` attest check | `advanced_by` | `goc/engine.py:6838` |
+| the `advanced-by-closed` attest check | `advanced_by` | `goc/engine.py:6942` |
 | `filter_cards` for `--advanced-by` | `advanced_by` | `goc/engine.py:3710` |
 | `validate_blocker_coherence` (`STALE_BLOCKED`, `ORPHAN_BLOCKED`, `CASCADE_CHAIN_ROOT`) | `advanced_by` | `goc/engine.py:2830`, `goc/engine.py:2840` |
 

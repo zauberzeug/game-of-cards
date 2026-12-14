@@ -90,7 +90,7 @@ DEFECT: validator accepts closed_at ~73 years in the future
 **Reachability path.** The engine itself always writes `closed_at` via
 `_utc_now_iso()` (`_cmd_done` at engine.py:5682; `_cmd_done_bundle` at
 engine.py:5796; `_cmd_status` for `disproved`/`superseded`, beside its
-`_auto_populate_worker` call, at engine.py:7243). So the offending input
+`_auto_populate_worker` call, at engine.py:7378). So the offending input
 is **not** produced by shipping code in normal operation. The realistic
 input paths are:
 

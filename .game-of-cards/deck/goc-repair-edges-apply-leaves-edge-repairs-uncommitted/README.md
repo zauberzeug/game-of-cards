@@ -26,7 +26,7 @@ definition_of_done: |
 
 - `goc/engine.py:4074-4083` (subparser — no `--commit` / `--no-commit`).
 - `goc/engine.py:4252-4306` (`_cmd_repair_edges` — no `_git_auto_commit` call).
-- `goc/engine.py:7562-7575` (`_mutate_pair` — the disk-write helper repair-edges shares with `advance` / `unadvance`).
+- `goc/engine.py:7697-7710` (`_mutate_pair` — the disk-write helper repair-edges shares with `advance` / `unadvance`).
 
 ## What's broken
 
@@ -227,7 +227,7 @@ if repaired:
 
 ## Sibling sweep
 
-`_cmd_move` at `engine.py:7978-8044` exercises a similar disk-write
+`_cmd_move` at `engine.py:8113-8179` exercises a similar disk-write
 path: it uses `git mv` (which stages the directory rename) but the
 subsequent `_move_rewrite_tracked_files` writes to README.md / log.md
 across the repo without staging or committing those rewrites. The

@@ -24,7 +24,7 @@ definition_of_done: |
 ## Location
 
 - Worker-update path that only runs on `active`: `goc/engine.py:4003-4004`
-- Args parsed but never reached: `goc/engine.py:7147-7148`
+- Args parsed but never reached: `goc/engine.py:7282-7283`
 - Argparser that advertises the flags without restriction: `goc/engine.py:4743-4746`
 - The sister `--by` validator that DOES reject for the wrong `new_status`: `goc/engine.py:5917-5923`
 

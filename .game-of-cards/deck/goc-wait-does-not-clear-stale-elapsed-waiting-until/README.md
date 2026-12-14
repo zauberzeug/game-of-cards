@@ -21,7 +21,7 @@ definition_of_done: |
 
 ## Hypothesis (file:line)
 
-`goc/engine.py:7778-7781` (the `goc wait` overlay setter):
+`goc/engine.py:7913-7916` (the `goc wait` overlay setter):
 
 ```python
 if new_reason is not None:

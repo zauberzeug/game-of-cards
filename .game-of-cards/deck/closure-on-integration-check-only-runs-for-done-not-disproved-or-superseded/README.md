@@ -138,7 +138,7 @@ flipping to A is a behaviour change consumers may not expect.
 **If A:**
 
 ```python
-# goc/engine.py:7242
+# goc/engine.py:7377
 if new_status in TERMINAL_STATUSES:
     _enforce_no_inbound_superseded_by_or_exit(title, new_status)
     _enforce_closure_on_integration_or_exit(title)

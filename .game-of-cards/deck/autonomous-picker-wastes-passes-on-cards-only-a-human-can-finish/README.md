@@ -163,7 +163,7 @@ writes a *placeholder* DoD (`SCAFFOLD_DOD_PLACEHOLDER`); the real DoD is
 authored afterwards into `README.md`. See `card_is_draft`
 (`goc/engine.py:3161`). A heuristic there would inspect the placeholder
 and find nothing. Any authoring-time detection must hook `_cmd_publish`
-(`goc/engine.py:7273`) — where the authored DoD first reaches the queue,
+(`goc/engine.py:7408`) — where the authored DoD first reaches the queue,
 and where the sibling `scaffold_placeholders_left` guard already lives
 (named `is_placeholder_scaffold` until 2026-11-19).
 This is a pure fact about the code and holds under every model.

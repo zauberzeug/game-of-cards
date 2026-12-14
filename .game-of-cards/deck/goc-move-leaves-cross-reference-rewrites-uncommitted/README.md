@@ -26,7 +26,7 @@ definition_of_done: |
 
 - `goc/engine.py:4842-4848` — `move` subparser. No `--commit` /
   `--no-commit` flags (every other state-mutation verb pair has them).
-- `goc/engine.py:7978-8044` — `_cmd_move`. Calls `git mv` (which
+- `goc/engine.py:8113-8179` — `_cmd_move`. Calls `git mv` (which
   stages the directory rename), then `_move_rewrite_tracked_files`
   (which mutates tracked text files across the repo with no staging),
   then appends a `## <iso>: renamed from <old>` entry to the renamed

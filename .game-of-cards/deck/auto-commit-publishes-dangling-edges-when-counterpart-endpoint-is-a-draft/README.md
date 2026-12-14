@@ -22,7 +22,7 @@ definition_of_done: |
 ## Location
 
 - `goc/engine.py:6031-6041` — `_git_auto_commit`'s `exclude_draft` filter.
-- `goc/engine.py:7263-7266` — `_cmd_status`: `commit_targets = [card_dir]`
+- `goc/engine.py:7398-7401` — `_cmd_status`: `commit_targets = [card_dir]`
   plus `DECK_DIR / successor` for `superseded --by`.
 - `goc/engine.py:7987` / `goc/engine.py:8021` — `_cmd_advance` / `_cmd_unadvance`:
   `_git_auto_commit([DECK_DIR / title, DECK_DIR / advancer], ...)`.
@@ -57,7 +57,7 @@ warning that the commit was split. Same for `goc status <old> superseded
 --by <draft-successor>`.
 
 The lone caller that opts out (`goc new --commit`,
-`engine.py:7522-7527`, `exclude_draft=False`) exists precisely "to avoid a
+`engine.py:7657-7662`, `exclude_draft=False`) exists precisely "to avoid a
 half-edge (one endpoint committed, the other left untracked)" — the exact
 failure the two-card verbs now reproduce.
 

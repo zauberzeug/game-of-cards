@@ -146,9 +146,9 @@ second only re-routed the diagnostic to stderr.
 
 **Why this is a single-site defect, not a family.** The engine already has
 the convention this call site is missing: the claim-push path aborts its own
-half-finished git state on failure (`git rebase --abort`, `engine.py:6439`),
+half-finished git state on failure (`git rebase --abort`, `engine.py:6514`),
 and `goc move`'s `git mv` falls back rather than stranding a side effect
-(`engine.py:8030-8032`). `_git_auto_commit` is the outlier against a local
+(`engine.py:8165-8167`). `_git_auto_commit` is the outlier against a local
 convention, and it is the one shared helper every auto-committing verb routes
 through — so the fix is one function, not an architectural sweep. It is also
 adjacent to but NOT a member of

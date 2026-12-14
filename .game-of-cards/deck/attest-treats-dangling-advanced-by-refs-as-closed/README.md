@@ -21,7 +21,7 @@ definition_of_done: |
 
 ## Location
 
-`goc/engine.py:6866-6882` — `_check_advanced_by_closed`, the
+`goc/engine.py:6941-6957` — `_check_advanced_by_closed`, the
 `advanced-by-closed` layer-3 closure check (`_run_derived_check`
 dispatches to it through `DERIVED_CHECKS` since `9035615a`).
 

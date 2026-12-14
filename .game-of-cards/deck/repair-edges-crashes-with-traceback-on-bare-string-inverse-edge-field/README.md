@@ -32,7 +32,7 @@ same crash hits `goc advance <child> --by <parent>` (and the other
 
 - `goc/engine.py:6252-6262` — `_add_to_list_field` (the repairer; raises).
 - `goc/engine.py:6297-6312` — `_repair_edge_diff` (calls it in the dry-run preview).
-- `goc/engine.py:7562-7575` — `_mutate_pair` (calls it via `--apply`, `advance`, `new`, `superseded --by`).
+- `goc/engine.py:7697-7710` — `_mutate_pair` (calls it via `--apply`, `advance`, `new`, `superseded --by`).
 - `goc/engine.py:2507-2525` — `find_half_edges` (the detector; tolerates the bare string).
 
 ## What's broken
@@ -52,7 +52,7 @@ if t.title not in inverse_list:
 ```
 
 The REPAIRER refuses the very same shape with an uncaught `raise`
-(`engine.py:7531-7536`):
+(`engine.py:7666-7671`):
 
 ```python
 def _add_to_list_field(text: str, field: str, title_to_add: str) -> str:
