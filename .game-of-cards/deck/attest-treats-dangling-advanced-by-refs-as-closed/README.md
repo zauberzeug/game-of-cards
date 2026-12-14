@@ -61,10 +61,12 @@ which uses the same `by_title.get(ref); if target is None: continue`
 shape on the record-axis pointer — but that path is paired with the
 generic dangling-ref error from `validate_card` at `engine.py:2410`
 (`{field}: references unknown title`), which `goc validate` emits
-once per dangling entry. `attest` runs `_run_derived_check`
-independently and does not consult `validate_card`, so the layer-3
-closure gate is satisfied without the dangling-ref invariant
-actually holding.
+once per dangling entry. `advanced-by-closed` does not consult
+`validate_card`. Since `9035615a` the separate `schema-validates` check
+does, so under a config that lists it a dangling ref fails attestation
+(re-checked 2026-12-07, see `log.md`). A config that predates that
+check, which `goc upgrade` preserves, still lets the layer-3 closure
+gate pass without the dangling-ref invariant holding.
 
 ## Empirical evidence
 

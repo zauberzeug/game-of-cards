@@ -26,3 +26,16 @@ of it.
 Gate unchanged. The choice between A and B is still open; B's half of the
 trade-off now reads as "already shipped as `schema-validates`", which may
 make A (the accurate per-check message) the only remaining work.
+
+## 2026-12-14T02:13:47Z — Dashboard: the contrast paragraph caught up with the 2026-12-07 re-check
+
+The refine-deck pass reached this card through a citation decline: the
+fenced label `# goc/engine.py:6837-6853` names the old if-chain, which
+`9035615a` removed. The anchor text is absent, but that is a refactor, not a
+fix. `_check_advanced_by_closed` holds the same logic and the defect still
+fires, as the 2026-12-07 entry records. Reading the card for that showed § What's broken
+still saying that `attest` does not consult `validate_card`. That sentence
+was rewritten in place to match the 2026-12-07 entry: `schema-validates`
+consults it, and a config predating that check does not run it. The fenced
+excerpt and its label are left as they are, the same logic at its old
+position as that entry chose. Gate, options and tags unchanged.

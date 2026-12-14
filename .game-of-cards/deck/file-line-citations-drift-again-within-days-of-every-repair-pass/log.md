@@ -367,3 +367,27 @@ plus a create-card raise (10,500 to 10,600), one reference paragraph, and 6
 regression tests. As the entry above notes, a citation form chosen here would
 change what a misread record costs, not whether a pass must tell a record
 from a claim.
+
+## 2026-12-14T02:13:47Z — Another line-number recipe instance filed, and this pass's cost
+
+[`citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart`](../citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart/):
+an ambiguous-match decline is wrong at HEAD by construction, because step 3
+has already found its anchor somewhere other than the cited line. The recipe
+reports it only in the pass's commit message. Today there are 71 such cites in
+50 cards, every card decision-gated, a median 144 days after their numbers
+were written. A tie-break on the enclosing def/class chain places 49 of them.
+That card fixes the recipe on its own. Under Option A or D the anchor text
+would show a reader the rot. Under B the line would never have been a number.
+
+Cost of the 2026-12-14 pass: 78 cites re-anchored across 42 cards. 74 of
+them are in `goc/engine.py`, which grew about 135 lines in seven days in two
+fixes. 491 occurrences were declined for a reader: 250 ambiguous occurrence,
+144 trivial anchor, 71 ambiguous match, 23 anchor text absent, 2 incoherent
+ranges and 1 half-moved range. The committed re-run proposed no further
+repair. One repaired cite landed on a number two other occurrences of the same
+card already held. All three name the same line, so the collision is benign,
+but those three now decline as ambiguous occurrence in every later pass.
+
+Outside every pass's reach, and logged on
+[`citation-repair-pass-leaves-behind-line-numbers-written-without-a-file-path`](../citation-repair-pass-leaves-behind-line-numbers-written-without-a-file-path/):
+75 prose `line N` labels with no path in 32 cards, which no pass extracts.
