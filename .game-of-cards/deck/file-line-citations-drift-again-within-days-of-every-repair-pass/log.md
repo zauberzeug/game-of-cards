@@ -391,3 +391,20 @@ but those three now decline as ambiguous occurrence in every later pass.
 Outside every pass's reach, and logged on
 [`citation-repair-pass-leaves-behind-line-numbers-written-without-a-file-path`](../citation-repair-pass-leaves-behind-line-numbers-written-without-a-file-path/):
 75 prose `line N` labels with no path in 32 cards, which no pass extracts.
+
+## 2026-12-14T04:56:00Z — The repeated-line instance fixed, and what it cost
+
+[`citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart`](../citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart/)
+closed: step 4 now breaks an ambiguous match on the enclosing `def`/`class`
+chain the anchor line had at the anchor commit, read with `ast`, and
+relocates only when exactly one copy is left. Module-level anchors, copies
+inside one definition, renamed definitions and non-Python files still
+decline. Cost of this patch: two sentences in step 4, the fifteenth raise of
+the refine-deck size cap (16,900 to 17,200 bytes), a five-paragraph reference
+section, and 11 regression tests. The 49 cites it places wait for the next
+pass. The replay behind the fix also found one UNIQUE match that crosses
+definitions, a sister call site whose own line was rewritten, held back only
+by its range's other endpoint; it is filed as
+[`citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there`](../citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there/).
+Both shapes need a line number to have gone wrong first: a symbol-anchored
+cite names its function, and neither question arises.

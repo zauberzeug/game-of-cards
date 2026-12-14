@@ -275,6 +275,23 @@ def taxed_size(path: Path) -> int:
 # wrong way: a pass that tries the flip meets an error naming `goc decide`, so
 # the only remedy in front of it is the one it must not take. The skill had 60
 # bytes of headroom.
+#
+# refine-deck was raised a fifteenth time on 2026-12-14 by the card
+# `citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart`:
+# step 4 declined every anchor line HEAD holds more than once as an ambiguous
+# match, though a statement that repeats in a file usually repeats in
+# different functions, and the anchor tree and HEAD both name the function
+# around each copy (measured: 71 such declines in 50 cards, every one
+# decision-gated, a median 144 days after their numbers were written; the
+# enclosing definition places 49 of them). What stayed in the core is the
+# tie-break — keep the copies whose enclosing `def`/`class` chain equals the
+# anchor line's, relocate on exactly one — and the shapes that still decline;
+# the identity argument, the census, the `ast` reader and the two rejected
+# tie-breaks went to the reference sibling. A pointer alone fails the way it
+# did on the eighth raise: the decline is honest OUTPUT, so a pass carrying
+# only a pointer reads a well-formed refusal with no reason to look behind it,
+# and the tie-break in front of it, the copy nearest the old number, is the
+# wrong one. The skill had 102 bytes of headroom.
 BODY_CAPS = {
     "create-card": 10_600,
     "finish-card": 10_500,
@@ -284,7 +301,7 @@ BODY_CAPS = {
     "pull-card": 10_000,
     "card-schema": 12_800,
     "deck": 10_100,
-    "refine-deck": 16_900,
+    "refine-deck": 17_200,
     "kickoff": 11_000,
     "audit-deck": 10_000,
 }

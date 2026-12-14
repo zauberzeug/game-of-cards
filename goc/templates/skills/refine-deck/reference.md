@@ -675,8 +675,9 @@ current than it is evidence of where the cite should move: the verdict
 is a DECLINE, reported, never `current`. Only a non-trivial anchor is
 compared — anchor text ≠ the text at that line in HEAD → defunct. Then
 look for the anchor text in HEAD and rewrite the number only when the
-match is UNIQUE; the line is already known substantial, because the
-refusal above ran first. That guard is what makes the repair safe to
+match is UNIQUE, or when exactly one of several copies sits in the
+definition the anchor line sat in (below); the line is already known
+substantial, because the refusal above ran first. That guard is what makes the repair safe to
 apply unattended — on the pass that produced this rule it repaired 388
 cites across 113 cards and declined 279 rather than guess.
 
@@ -725,13 +726,85 @@ once. Signature drift arrives in families, so this class does not
 trickle in, it lands in batches, which is what makes a per-pass judgement
 call the wrong place for it.
 
-The relaxation stops at the definition line. Whitespace normalization and
-similarity ratios would have reached 16 further cites that same round and
-rest on a tuned threshold rather than on an identity claim; a wrong
-relocation is worse than a decline, and a threshold cannot say which it
-produced. Non-Python definition forms — TypeScript `function` and
-`const … =>`, shell functions — stay out until a measurement asks for
-them.
+**A repeated statement is identified by the definition it sits in.** The
+exact rule declines any anchor text HEAD holds more than once, and a
+statement that repeats in a file usually repeats in different functions:
+a guard two sibling predicates share, the `now = _utc_now_iso()` stamp in
+every verb that writes a timestamp, the round trip that writes a card
+back in each command that rewrites one. The anchor tree says which
+definition the cited copy sat in, and HEAD says which definition each
+copy sits in now. Both are names read off the code, the kind of identity
+the name rule above already trusts, not a guess. So a statement is its
+text plus the definition it sits in. When the anchor text matches two or
+more lines of a `.py` file in HEAD, read the enclosing `def`/`class`
+chain of the anchor line at the anchor commit and of each hit in HEAD,
+as dotted names outermost first (`_merge_claude_settings._ensure_backup`),
+and keep the hits whose chain equals the anchor's. Exactly one left →
+relocate there. Everything else is still an ambiguous match, and
+DECLINES:
+
+- **No enclosing definition.** A line at module level has no name to be
+  told apart by.
+- **None left.** No copy sits in the anchor's definition: it was renamed,
+  or the statement moved out of it, and either is a reader's call.
+- **Several left.** Copies inside one definition — the `return False`
+  after each guard of one predicate — are as alike to this rule as to the
+  exact one.
+
+Read the chain with `ast`: the `def`/`class` nodes whose span holds the
+line (`lineno < N <= end_lineno`), in `lineno` order, so a `def` line
+belongs to its parent the way a statement does. A file that does not
+parse on either side names no chain, and the cite declines. Over the
+2026-12-14 declines below, an indentation scan that takes only
+`def`/`class` lines named the same chain as `ast` for every Python
+anchor, while one that reads any less-indented line as a block opener
+lost 8 placements to multi-line strings at column 0.
+
+The rule chooses among exact matches and relaxes nothing else. A hit is
+still a whole-line match, a range still goes through step 1's pair check,
+and a definition name the name rule finds twice still declines: telling
+same-named definitions apart by their parents would stack a second
+relaxation on the first, and nothing has measured it. Nor is the
+definition a veto on a UNIQUE match, which relocates without its chain
+being read. On this deck one unique match crossed into another
+definition, a sister call site whose own line was rewritten, so its old
+text survives only in the function its card contrasts it with; the
+range's other endpoint declines as `anchor text absent`, and that is
+what holds the cite back.
+
+Measured on this deck 2026-12-14, after that day's pass committed its 78
+repairs: 71 ambiguous-match declines in 50 cards (44 ranges, 27 single
+lines), every card decision-gated, a median 144 days after the number
+was written. The enclosing definition places 49 of them in 35 cards.
+Of those, 48 land in the function the card's prose names; the 49th
+follows a number miscounted at filing, which no anchor rule catches,
+because every one follows the number rather than the prose. 19 stay
+ambiguous (copies inside one definition, or at module level), and 3 are
+not Python.
+
+**Two cheaper tie-breaks were rejected.** The copy NEAREST the old
+number: in a file that grew, the old number is a stale coordinate, and
+the nearest copy is whichever one now sits closest to it, usually the
+topmost — right on the live instance below by order alone, and wrong as
+soon as a sibling lands above the cited definition. A LINE DIFF from the
+anchor tree (`git diff --histogram`): it aligns text, not
+definitions, so a sibling added later with the same tail draws the cited
+line into itself. The diff agreed with the enclosing rule on 48 of the 49
+placements, and the one disagreement is a live instance it gets wrong. A
+card cites the `if waiting_impedes(card):` guard of `card_is_ready` at a
+number written on 2026-05-27, now 1,660 lines above it. HEAD holds the
+guard in `card_is_ready` and in `card_is_workable_for_scheduler`, a
+sibling added later that repeats its tail, and the diff maps the cite
+into the sibling. Neither tie-break is an identity claim, and both always
+return an answer, so neither can say when it is wrong.
+
+The relaxation stops at the enclosing definition. Whitespace
+normalization and similarity ratios would have reached 16 further cites
+in the 2026-09-14 round and rest on a tuned threshold rather than on an
+identity claim; a wrong relocation is worse than a decline, and a
+threshold cannot say which it produced. Non-Python definition forms —
+TypeScript `function` and `const … =>`, shell functions — stay out of
+both rules until a measurement asks for them.
 
 **The residue is output, not silence.** The declines split seven ways
 and each is reported for a human read:
@@ -741,7 +814,7 @@ and each is reported for a human read:
 | ambiguous occurrence (>1 in the card) | the same cite token sits at two or more in-scope occurrences of one card, so the history walk cannot tell which occurrence it is anchoring; only the card's prose says what each one meant |
 | trivial anchor, verdict undecidable | the anchor line is a blank, a bare brace, or under ~12 characters, so matching it at the cited offset is no evidence the cite is current and finding it elsewhere is no evidence of where it went; a reader must re-derive the address from the card's prose |
 | anchor tree ambiguous | a commit to the cited file within ten minutes of the anchor commit changed the line at the cited number, so the author may have counted on that commit's side of it, and the card's prose names both readings' lines or neither; a reader must say from the card which line it meant, since each reading relocates uniquely and only one is right |
-| ambiguous match (>1 hit in HEAD) | boilerplate, a repeated idiom, or a definition name HEAD holds more than once — an overload in a mirror tree, a method beside a module-level function; the card's surrounding text disambiguates, the matcher cannot |
+| ambiguous match (>1 hit in HEAD) | the anchor text sits two or more times in HEAD and its definition does not single out one copy — an anchor at module level or in a non-Python file, no copy left inside the anchor's definition, or several inside one definition — or a definition name HEAD holds more than once: an overload in a mirror tree, a method beside a module-level function; the card's surrounding text disambiguates, the matcher cannot |
 | anchor text absent | neither the anchor text nor — for a definition line — a unique `def`/`class` of that name is anywhere in HEAD; the code may have been refactored away, but it may equally have been renamed or split, so re-read the card before reading the decline as evidence the defect is gone, and close it per the core skill only if a refactor did fix it |
 | incoherent range pair | the two endpoints no longer bound a block — one half-moved by this pass, or a range that arrived already broken; a reader must re-derive the block from the card's prose |
 | retired occurrence (re-run before the commit) | a second-round proposal on a cite this pass itself wrote, made while the rewrite was still uncommitted: the walk cannot see the rewrite, so it anchored on the last commit that carried the number — a different cite's, which an earlier pass moved off it, or which this pass moves off it in the same rewrite (a hand-off, which step 2's slot comparison follows once the rewrite is committed). The cite is not defunct and the proposal is not a repair; apply nothing that round proposed, commit, and re-run. A committed re-run that still proposes one is a recipe defect to file, not this row |

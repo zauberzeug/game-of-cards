@@ -1,21 +1,21 @@
 ---
 title: citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart
 summary: "When a cite's anchor line occurs more than once in the file at HEAD, refine-deck's citation recipe declines it as an ambiguous match, though the anchor tree and HEAD both say which function the line sits in. On 2026-12-14 the 71 such declines sat in 50 cards, every one decision-gated, a median 144 days after their numbers were last written; matching the enclosing function as well as the line places 49 of them, 48 in the function their card's prose names. Nothing else repairs them: the stale-parks scan flags only anchors gone from the file, and an ambiguous anchor is still there."
-status: active
+status: done
 stage: null
 contribution: medium
 created: "2026-12-14T02:08:57Z"
-closed_at: null
+closed_at: "2026-12-14T04:54:09Z"
 human_gate: none
 advances: []
 advanced_by: []
 tags: [bug, documentation]
 definition_of_done: |
-  - [ ] TDD: `reproduce.py` exits zero — `SKILL.md` step 4 words the enclosing-function rule, and the replay places the fixture cite on the copy inside `card_is_ready`, not the nearest copy or the one a line diff picks.
-  - [ ] MECHANICAL: `reference.md` § Citation anchor check states the rule and its identity claim (a statement is its text plus the definition it sits in), its limits (exact text still required; Python definitions only; two copies inside one definition, or none inside any, still decline), the two rejected tie-breaks with the live instance, and a narrowed `ambiguous match` decline row.
-  - [ ] TDD: `tests/test_refine_deck_citation_anchor.py` gains a contract test that classifies the shipped step 4 as carrying the rule and a replay test on a three-copy fixture, both failing against today's wording.
-  - [ ] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits, and `tests/test_skill_body_size.py` stays green (trim or raise the refine-deck cap, recorded in its comment block).
-  - [ ] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
+  - [x] TDD: `reproduce.py` exits zero — `SKILL.md` step 4 words the enclosing-function rule, and the replay places the fixture cite on the copy inside `card_is_ready`, not the nearest copy or the one a line diff picks.
+  - [x] MECHANICAL: `reference.md` § Citation anchor check states the rule and its identity claim (a statement is its text plus the definition it sits in), its limits (exact text still required; Python definitions only; two copies inside one definition, or none inside any, still decline), the two rejected tie-breaks with the live instance, and a narrowed `ambiguous match` decline row.
+  - [x] TDD: `tests/test_refine_deck_citation_anchor.py` gains a contract test that classifies the shipped step 4 as carrying the rule and a replay test on a three-copy fixture, both failing against today's wording.
+  - [x] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits, and `tests/test_skill_body_size.py` stays green (trim or raise the refine-deck cap, recorded in its comment block).
+  - [x] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
 worker: {who: "claude[bot]", where: main}
 ---
 
@@ -144,23 +144,36 @@ the pass's commit message says so.
 
 ## Fix
 
-Recommended — break an ambiguous match by the enclosing definition:
+Applied 2026-12-14: an ambiguous match is broken by the enclosing definition.
 
-1. Step 4, cited above: when the anchor text matches two or more lines in
-   HEAD, keep the hits whose enclosing `def`/`class` chain equals the anchor
-   line's chain at the anchor commit, read from indentation as dotted names
-   (`_merge_claude_settings._ensure_backup`). Relocate only if exactly one
-   hit remains. No enclosing definition, or two or more hits left, declines as
-   before. The rule only chooses among exact matches. It never relaxes the
-   text comparison, so a range still goes through step 1's pair check.
-2. `reference.md` § Citation anchor check: a paragraph beside "A definition
-   is identified by its name" stating the identity claim, the measurement
-   above, and the two rejected tie-breaks with the live instance. The
-   boundary sentence becomes "stops at the enclosing definition", and the
+1. `SKILL.md` step 4: when the anchor text matches two or more lines of a
+   `.py` file in HEAD, keep the hits whose enclosing `def`/`class` chain
+   (`Cls.method`, read with `ast`) equals the anchor line's at the anchor
+   commit. Exactly one left relocates there; none, several, or no enclosing
+   definition declines as before. The rule only chooses among exact matches,
+   and both relocation rules feed the endpoint mapper only, so a range still
+   goes through step 1's pair check.
+2. `reference.md` § Citation anchor check: a section beside "A definition is
+   identified by its name" states the identity claim, the three shapes that
+   still decline, the `ast` reader, the limits (exact text only, Python only,
+   the name rule's two-definitions decline stands, no veto on a unique
+   match), the measurement above, and the two rejected tie-breaks with the
+   live instance. The Deciding paragraph names the tie-break, the boundary
+   sentence reads "stops at the enclosing definition", and the
    `ambiguous match` row names what still declines.
 3. Python definitions only, like the name retry. TypeScript and shell forms
-   stay out until a measurement asks for them (3 of the 71 declines).
+   stay out until a measurement asks for them.
 
-The alternative is to leave the recipe as it is and wait for the umbrella's
-citation-form decision. That leaves 49 placeable cites in 35 decision-gated
-cards wrong until then.
+The chain is read with `ast` rather than from indentation because a scan
+that takes any less-indented line as a block opener is fooled by multi-line
+strings at column 0: replayed over the same declines, it lost 8 placements,
+while a scan that takes only `def`/`class` lines named the same chain as
+`ast` for every Python anchor.
+
+Guarded by `DocumentedEnclosingRuleTest` and `RepeatedLineRelocateTest` in
+`tests/test_refine_deck_citation_anchor.py`. The refine-deck size cap rose
+from 16,900 to 17,200 bytes, its fifteenth raise, recorded in
+`tests/test_skill_body_size.py`. This card changed the recipe, not the cards:
+the 49 placeable cites, the live instance among them, are repaired by the
+next refine-deck pass, which runs the amended recipe with its neighbour
+window and slot comparison.

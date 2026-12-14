@@ -126,10 +126,23 @@ beside the fenced-scope one pins the move that brings such a record under the
 marker test (into a fence, numbers as filed) and the reason for it, and two
 weaker rules prove the classifier refuses a record recognised but left in
 prose, and one fenced only after its numbers moved.
+
+The relocate step's own decline had one more gap:
+`citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart`
+found step 4 declining every anchor line HEAD holds more than once, though a
+statement that repeats in a file usually repeats in different functions and
+the anchor tree and HEAD both name the function around each copy. The
+2026-12-14 pass left 71 such declines in 50 decision-gated cards, and the
+enclosing definition places 49 of them. The classifier pins the tie-break, its
+read of the anchor tree and the shapes that still decline; the fixture puts
+the cited guard in three predicates and proves the documented recipe places
+it in the one the card names, where the copy nearest the old number is a
+sibling's.
 """
 
 from __future__ import annotations
 
+import ast
 import os
 import re
 import subprocess
@@ -201,6 +214,15 @@ NEIGHBOUR_UNREAD = "neighbour-tree-never-read"
 # the first cite's history.
 HANDOFF_FOLLOWED = "slot-compared-where-the-token-is-on-both-sides"
 HANDOFF_UNSEEN = "a-token-kept-across-a-commit-was-never-written-there"
+
+# Repeated-line verdicts. TEXT_ONLY is the recipe as it shipped from 2026-08-10
+# to 2026-12-14: an anchor line HEAD holds more than once is an ambiguous match
+# and declines, however plainly the definition around each copy tells them
+# apart. The two cheaper tie-breaks a pass might invent in its place, the copy
+# nearest the old number and a line diff, identify the line by its text and a
+# coordinate, and read the same.
+ENCLOSING_GUARDED = "repeated-line-placed-by-its-enclosing-definition"
+TEXT_ONLY = "repeated-line-identified-by-its-text-alone"
 
 # What the recipe answers about one cited line.
 CURRENT = "current"
@@ -461,6 +483,87 @@ ANCHOR_TREE_LEAD = 313
 ANCHOR_TREE_CITED = 6
 CALL_IN_HEAD_WITHOUT_INSERT = 8  # no neighbour above the call: growth only
 
+# The repeated-line fixture, after the live instance on this deck. The card
+# cites the impediment guard inside `card_is_ready`; the file then grows above
+# it and gains two sibling predicates that carry the same guard, one above the
+# cited predicate and one below it ending in the same tail. HEAD holds the
+# guard three times, once per predicate, so the exact rule declines, while the
+# definition the guard sat in names exactly one copy. The copy nearest the old
+# number is the sibling above.
+REPEAT_GUARD = "    if waiting_impedes(card):"
+REPEAT_V1 = [
+    '"""Fixture module: two predicates over a card."""',
+    "",
+    "def card_is_ready(card):",
+    '    """True iff the card can be pulled."""',
+    '    if card.status != "open":',
+    "        return False",
+    '    if card.human_gate != "none":',
+    "        return False",
+    REPEAT_GUARD,
+    "        return False",
+    "    return True",
+    "",
+    "def waiting_impedes(card):",
+    '    """True iff an impediment hides the card."""',
+    "    return bool(card.waiting_on)",
+]
+REPEAT_LISTED = [
+    "def card_is_listed(card):",
+    '    """True iff a listing shows the card."""',
+    REPEAT_GUARD,
+    "        return False",
+    '    return card.status != "done"',
+    "",
+]
+REPEAT_READY = [
+    "def card_is_ready(card):",
+    '    """True iff the card can be pulled."""',
+    '    if card.status != "open":',
+    "        return False",
+    "    if card.draft:",
+    "        return False",
+    '    if card.human_gate != "none":',
+    "        return False",
+    REPEAT_GUARD,
+    "        return False",
+    "    return True",
+    "",
+]
+REPEAT_SCHEDULER = [
+    "def card_is_workable_for_scheduler(card):",
+    '    """Mirror of card_is_ready for the scheduler axis."""',
+    '    if card.status == "done":',
+    "        return False",
+    "    if card.draft:",
+    "        return False",
+    '    if card.human_gate != "none":',
+    "        return False",
+    REPEAT_GUARD,
+    "        return False",
+    "    return True",
+    "",
+]
+REPEAT_GROWTH = [f"SETTING_{i:02d} = {i}" for i in range(30)] + [""]
+
+
+def repeat_head(ready: list[str] = REPEAT_READY) -> list[str]:
+    """HEAD of the repeated-line fixture, with `card_is_ready` swappable."""
+    return (
+        ['"""Fixture module: three predicates over a card."""', ""]
+        + REPEAT_GROWTH
+        + REPEAT_LISTED
+        + ready
+        + REPEAT_SCHEDULER
+        + REPEAT_V1[-3:]
+    )
+
+
+REPEAT_CITED = 9  # the guard inside `card_is_ready` at the filing commit
+REPEAT_IN_LISTED = 36  # the copies in HEAD, one per predicate
+REPEAT_IN_READY = 48
+REPEAT_IN_SCHEDULER = 60
+
 
 def documented_anchor(prose: str) -> str | None:
     """Which anchor commit does this stretch of skill prose prescribe?
@@ -670,6 +773,39 @@ def documented_definition_rule(prose: str) -> str | None:
     if by_name and ambiguity_declined and pair_still_governs:
         return NAME_GUARDED
     return EXACT_LINE_ONLY
+
+
+def documented_enclosing_rule(prose: str) -> str | None:
+    """Does this stretch of skill prose tell a repeated line apart by its definition?
+
+    A statement that repeats in a file usually repeats in different functions:
+    a guard two sibling predicates share, a timestamp stamp in every verb that
+    writes one. The exact rule calls every such anchor an ambiguous match and
+    declines it, on this pass and every later one, though the anchor tree says
+    which definition the cited copy sat in and HEAD says which definition each
+    copy sits in now.
+
+    Four things have to be in the prose, and a pass needs all four. The
+    tie-break itself, on the enclosing `def`/`class` chain. The side it reads
+    the anchor line on, the anchor commit, since in HEAD the line is what is
+    being looked for. The survivor rule, exactly one copy left. And the decline
+    for an anchor line in no definition, which has no name to be told apart by.
+
+    Prose that never relocates is not the recipe and returns None. Prose that
+    relocates without all four is TEXT_ONLY: the shipped text this was filed
+    against, which reads as complete because its refusal to guess IS complete,
+    and equally the two cheaper tie-breaks a pass might invent in its place.
+    """
+    flat = _flat(prose)
+    if "relocate" not in flat and "look for the anchor text" not in flat:
+        return None
+    tie_break = "enclosing `def`/`class` chain" in flat
+    anchor_side = "at the anchor commit" in flat
+    one_left = "exactly one" in flat
+    module_level_declined = "no enclosing definition" in flat and "decline" in flat
+    if tie_break and anchor_side and one_left and module_level_declined:
+        return ENCLOSING_GUARDED
+    return TEXT_ONLY
 
 
 def documented_idempotence_check(prose: str) -> bool:
@@ -1113,6 +1249,26 @@ def build_signature_range_repo(repo: Path) -> None:
     git(repo, "commit", "-q", "-m", "grow the file above the block; signature changes")
 
 
+def build_repeated_line_repo(
+    repo: Path, head: list[str] | None = None
+) -> None:
+    """File a cite on a guard, then grow the file and repeat the guard twice."""
+    init_fixture_repo(repo)
+    write_source(repo, REPEAT_V1)
+    (repo / card_readme()).write_text(
+        f"# {CARD}\n\n"
+        f"`card_is_ready` (`{CITED_FILE}:{REPEAT_CITED}`) hides an impeded card "
+        "from the queue.\n",
+        encoding="utf-8",
+    )
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "file the card citing the guard in card_is_ready")
+
+    write_source(repo, repeat_head() if head is None else head)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "grow the file; two siblings repeat the guard")
+
+
 def write_retire_card(repo: Path, target: int, decoy: int) -> None:
     (repo / card_readme()).write_text(
         f"# {CARD}\n\n"
@@ -1420,8 +1576,53 @@ def relocate_by_name(anchor: str, head: list[str]) -> int | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def enclosing_chain(lines: list[str], number: int) -> str | None:
+    """The dotted `def`/`class` chain around line `number`, outermost first.
+
+    Read with `ast`, as the shipped prose prescribes: the definitions whose
+    span holds the line, `lineno < number <= end_lineno`. A definition's own
+    `def` line therefore belongs to its parent, like a statement's. None for a
+    module-level line, and None for a file that does not parse.
+    """
+    try:
+        tree = ast.parse("\n".join(lines))
+    except SyntaxError:
+        return None
+    holders = sorted(
+        (
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.lineno < number <= node.end_lineno
+        ),
+        key=lambda node: node.lineno,
+    )
+    return ".".join(node.name for node in holders) or None
+
+
+def relocate_by_enclosing(
+    anchored: list[str], head: list[str], cited_line: int, hits: list[int]
+) -> int | None:
+    """Which copy of a repeated line the cite meant, told by its definition.
+
+    None when the anchor line sits in no definition, and None unless exactly
+    one hit sits in a definition whose chain equals the anchor line's at the
+    anchor commit: none left and several left are ambiguous matches still.
+    """
+    owner = enclosing_chain(anchored, cited_line)
+    if owner is None:
+        return None
+    same = [hit for hit in hits if enclosing_chain(head, hit) == owner]
+    return same[0] if len(same) == 1 else None
+
+
 def relocate(
-    anchored: list[str], head: list[str], cited_line: int, *, by_name: bool = False
+    anchored: list[str],
+    head: list[str],
+    cited_line: int,
+    *,
+    by_name: bool = False,
+    by_enclosing: bool = False,
 ) -> int | None:
     """Steps 3-4 for ONE endpoint: compare to HEAD, relocate the anchor text.
 
@@ -1429,7 +1630,9 @@ def relocate(
     so any edit to the anchor line itself reads as "the code is gone".
     `by_name=True` adds the rule the fixed prose prescribes — when the
     anchor is a definition and its exact text is ABSENT, retry on a unique
-    match of that definition's name.
+    match of that definition's name. `by_enclosing=True` adds the tie-break
+    for the opposite case — exact text found TWICE OR MORE — keeping the
+    copies whose enclosing definition is the anchor line's.
 
     Returns the line number the pass would write, or None where step 4
     declines (anchor gone, ambiguous, or trivial).
@@ -1446,10 +1649,14 @@ def relocate(
         return hits[0]
     if by_name and not hits:
         return relocate_by_name(anchor, head)
+    if by_enclosing and hits:
+        return relocate_by_enclosing(anchored, head, cited_line, hits)
     return None  # gone, or ambiguous on the exact text: never guess
 
 
-def repair(repo: Path, mode: str, *, by_name: bool = False) -> int | None:
+def repair(
+    repo: Path, mode: str, *, by_name: bool = False, by_enclosing: bool = False
+) -> int | None:
     """The skill's per-cite recipe on a single-line cite."""
     readme = (repo / card_readme()).read_text(encoding="utf-8")
     cited_line = int(re.search(rf"{re.escape(CITED_FILE)}:(\d+)", readme).group(1))
@@ -1458,7 +1665,9 @@ def repair(repo: Path, mode: str, *, by_name: bool = False) -> int | None:
     commit = anchor_commit(repo, cite_token, mode)
     anchored = git(repo, "show", f"{commit}:{CITED_FILE}").splitlines()
     head = (repo / CITED_FILE).read_text(encoding="utf-8").splitlines()
-    return relocate(anchored, head, cited_line, by_name=by_name)
+    return relocate(
+        anchored, head, cited_line, by_name=by_name, by_enclosing=by_enclosing
+    )
 
 
 def repair_token(
@@ -3102,6 +3311,190 @@ class NeighbourRuleScopeTest(unittest.TestCase):
         self.assertEqual(1, len(trees), "fixture check: the neighbour is read")
         self.assertEqual(EARLIER_CALL_IN_HEAD, guarded)
         self.assertEqual(unguarded, guarded)
+
+
+class DocumentedEnclosingRuleTest(unittest.TestCase):
+    """A statement is its text plus the definition it sits in."""
+
+    # Step 4's relocate sentences as they shipped from 2026-09-14 to
+    # 2026-12-14: the name retry for a definition whose text is gone, and a
+    # flat decline for an anchor line HEAD holds more than once.
+    SHIPPED_STEP_FOUR = (
+        "Then relocate the anchor text in HEAD and rewrite the number **only** "
+        "on a UNIQUE match \u2014 step 3 already refused the lines that match "
+        "everywhere. Never guess. When the anchor is a `def`/`class` line whose "
+        "exact text is gone, retry on a unique `def <name>(` / `class <name>(`: "
+        "a definition is identified by its NAME, not by its parameter list, so "
+        "a keyword-only argument appended to a signature must not read as "
+        '"the code was refactored away". Two or more definitions of that name '
+        "is an ambiguous match \u2014 DECLINE. The name rule feeds the endpoint "
+        "mapper only; step 1's pair check still decides what a range emits."
+    )
+    # The two tie-breaks a pass reaches for first. Each picks a copy on every
+    # ambiguous match and names no definition, so each reads as complete.
+    NEAREST_COPY = (
+        "Relocate the anchor text in HEAD; on two or more matches take exactly "
+        "one, the copy nearest the cited number, and DECLINE a tie."
+    )
+    LINE_DIFF = (
+        "Relocate the anchor text in HEAD; on two or more matches, map the "
+        "cited number from the anchor commit with `git diff --histogram` and "
+        "keep exactly one copy, the one it lands on."
+    )
+
+    def test_core_skill_places_a_repeated_line_by_its_definition(self) -> None:
+        self.assertEqual(
+            ENCLOSING_GUARDED,
+            documented_enclosing_rule(skill_step_four()),
+            "refine-deck SKILL.md step 4 must break a two-or-more match on the "
+            "enclosing `def`/`class` chain the anchor line had at the anchor "
+            "commit, relocate only when exactly one copy is left, and DECLINE "
+            "an anchor line in no enclosing definition; without it every "
+            "statement HEAD holds twice is declined on every pass, and the "
+            "cite stays wrong where a human reads it",
+        )
+
+    def test_reference_sibling_prescribes_the_same_rule(self) -> None:
+        self.assertEqual(
+            documented_enclosing_rule(skill_step_four()),
+            documented_enclosing_rule(reference_anchor_section()),
+            "refine-deck's core skill and its reference sibling tell repeated "
+            "lines apart differently; a pass following either would place a "
+            "different set of cites",
+        )
+
+    def test_the_shipped_rule_this_amended_is_classified_as_text_only(
+        self,
+    ) -> None:
+        # The classifier's own proof that it can fail.
+        self.assertEqual(
+            TEXT_ONLY, documented_enclosing_rule(self.SHIPPED_STEP_FOUR)
+        )
+
+    def test_the_two_cheaper_tie_breaks_are_not_the_rule(self) -> None:
+        self.assertEqual(TEXT_ONLY, documented_enclosing_rule(self.NEAREST_COPY))
+        self.assertEqual(TEXT_ONLY, documented_enclosing_rule(self.LINE_DIFF))
+
+    def test_prose_that_never_relocates_is_unclassifiable(self) -> None:
+        self.assertIsNone(
+            documented_enclosing_rule(
+                "Resolve the path \u2014 cards write `engine.py:N` for "
+                "`goc/engine.py:N`; prefer a non-mirror match."
+            )
+        )
+
+    def test_residue_table_names_what_still_declines(self) -> None:
+        # The row is where a reader learns why a cite was left alone, so once
+        # the definition places most repeats it has to name the shapes that
+        # are left: the row as shipped blamed boilerplate in general.
+        full = [
+            line
+            for line in reference_anchor_section().splitlines()
+            if line.startswith("|") and "ambiguous match" in line
+        ]
+        self.assertEqual(1, len(full))
+        row = _flat(full[0])
+        for shape in (
+            "module level",
+            "non-python",
+            "inside one definition",
+            "definition name head holds more than once",
+        ):
+            self.assertIn(
+                shape,
+                row,
+                "the ambiguous-match row must name what the enclosing "
+                f"definition cannot tell apart; missing: {shape!r}",
+            )
+
+
+class RepeatedLineRelocateTest(unittest.TestCase):
+    """Three copies of the cited guard; the definition it sat in names one."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def replay(self, head: list[str] | None = None) -> int | None:
+        """The documented recipe on the fixture, rules read off the prose."""
+        build_repeated_line_repo(self.repo, head)
+        return repair(
+            self.repo,
+            documented_anchor(skill_step_two()),
+            by_name=documented_definition_rule(skill_step_four()) == NAME_GUARDED,
+            by_enclosing=(
+                documented_enclosing_rule(skill_step_four()) == ENCLOSING_GUARDED
+            ),
+        )
+
+    def test_documented_recipe_places_the_cite_in_the_definition_it_named(
+        self,
+    ) -> None:
+        self.assertEqual(
+            REPEAT_IN_READY,
+            self.replay(),
+            "the recipe refine-deck ships must move a cite on a guard HEAD "
+            "holds three times onto the copy inside the function the guard sat "
+            "in at the anchor commit, `card_is_ready`",
+        )
+
+    def test_the_fixture_holds_one_copy_per_predicate(self) -> None:
+        # Not a spec \u2014 the fixture's own proof that it exercises the defect:
+        # three exact copies, so the exact rule declines, and each in its own
+        # definition, so the enclosing one has something to tell apart.
+        head = repeat_head()
+        hits = [i + 1 for i, line in enumerate(head) if line == REPEAT_GUARD]
+        self.assertEqual(
+            [REPEAT_IN_LISTED, REPEAT_IN_READY, REPEAT_IN_SCHEDULER], hits
+        )
+        self.assertEqual("card_is_ready", enclosing_chain(REPEAT_V1, REPEAT_CITED))
+        self.assertEqual(
+            ["card_is_listed", "card_is_ready", "card_is_workable_for_scheduler"],
+            [enclosing_chain(head, hit) for hit in hits],
+        )
+        build_repeated_line_repo(self.repo)
+        self.assertIsNone(repair(self.repo, AUTHORING, by_name=True))
+
+    def test_the_copy_nearest_the_old_number_is_a_siblings(self) -> None:
+        # Why the rule is not the tie-break a pass reaches for first: in a
+        # file that grew, the old number is a stale coordinate, and the copy
+        # nearest it is whichever sibling landed above the cited one.
+        nearest = min(
+            (REPEAT_IN_LISTED, REPEAT_IN_READY, REPEAT_IN_SCHEDULER),
+            key=lambda hit: abs(hit - REPEAT_CITED),
+        )
+        self.assertEqual("card_is_listed", enclosing_chain(repeat_head(), nearest))
+
+    def assert_rule_shipped(self) -> None:
+        # The limits below decline with the rule off too, so without this
+        # they would pass on the very wording the rule replaced.
+        self.assertEqual(
+            ENCLOSING_GUARDED,
+            documented_enclosing_rule(skill_step_four()),
+            "refine-deck SKILL.md step 4 no longer tells repeated lines apart "
+            "by their enclosing definition",
+        )
+
+    def test_two_copies_inside_the_named_definition_still_decline(self) -> None:
+        self.assert_rule_shipped()
+        guard_twice = [REPEAT_GUARD, "        return False"]
+        ready = REPEAT_READY[:6] + guard_twice + REPEAT_READY[6:]
+        self.assertIsNone(
+            self.replay(repeat_head(ready)),
+            "two copies inside one definition are as alike to the enclosing "
+            "rule as to the exact one; the recipe must DECLINE, not take the "
+            "first",
+        )
+
+    def test_a_renamed_definition_leaves_no_copy_to_place(self) -> None:
+        self.assert_rule_shipped()
+        ready = ["def card_is_pullable(card):"] + REPEAT_READY[1:]
+        self.assertIsNone(
+            self.replay(repeat_head(ready)),
+            "with no copy left in the definition the anchor line sat in, the "
+            "recipe must DECLINE; a rename is not the matcher's call",
+        )
 
 
 if __name__ == "__main__":
