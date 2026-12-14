@@ -1,7 +1,7 @@
 ---
 title: advance-card-guide-says-priority-flows-the-wrong-way-along-an-advances-edge
 summary: "advance-card's reference tells agents that an advances edge means \"the dependent inherits the source's priority\", but compute_values flows value the other way — the source (the card carrying advances: [target]) scores its rank plus 0.7 × the target's value, and the target keeps its own rank. The same section's backwards-aggregation bullet, card-schema's reference and the engine's BACKWARDS_EPIC_EDGE docstring all say children inherit the epic's value, so the general rule an agent reads first contradicts the special case it reads twenty lines later."
-status: open
+status: active
 stage: null
 contribution: high
 created: "2026-12-14T01:03:33Z"
@@ -17,6 +17,7 @@ definition_of_done: |
   - [ ] TDD: a guard derives the direction from `compute_values` on a two-card scratch deck and holds every shipped-skill sentence that names which end of an `advances` edge inherits priority or value to it, and is shown to fire on the pre-fix sentence.
   - [ ] PROCESS: this card's row on the doc-accuracy-guards umbrella names the guard class at closure.
   - [ ] PROCESS: `uv run goc validate`, `python scripts/sync_plugin_assets.py --check`, `python3 scripts/port_skills_to_openclaw.py --check` and `uv run python -m unittest discover -s tests` are green.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # advance-card's guide says priority flows the wrong way along an `advances` edge
