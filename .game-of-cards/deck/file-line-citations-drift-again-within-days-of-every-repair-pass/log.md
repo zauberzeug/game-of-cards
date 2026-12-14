@@ -408,3 +408,22 @@ by its range's other endpoint; it is filed as
 [`citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there`](../citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there/).
 Both shapes need a line number to have gone wrong first: a symbol-anchored
 cite names its function, and neither question arises.
+
+## 2026-12-14T05:25:00Z — The sibling-survivor instance fixed, and what it cost
+
+[`citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there`](../citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there/)
+closed: step 4 now counts the anchor line's copies at the anchor commit as
+well as in HEAD. A lone HEAD copy of a line the anchor tree held twice goes to
+the enclosing-definition tie-break and declines unless it sits in the anchor
+line's definition, so the sister call site's cite no longer maps into the call
+site its card contrasts it with. A line unique at the anchor commit still
+follows a renamed function. Cost of this patch: one sentence rewritten in step
+4 (no cap raise; 19 bytes of headroom left), a three-paragraph reference
+section, and 11 regression tests. A closure census found the trigger changes
+one endpoint on the deck, the wrong move it was filed for.
+
+The same shape survives in the name rule, which still counts definitions of a
+name in HEAD alone. A namesake surviving where the cited definition went away
+would take the cite. The reference states it as an unmeasured limit; the rule
+reached one endpoint on 2026-12-14, whose anchor tree held the name once. Like
+the two instances above, it needs a line number to have gone wrong first.
