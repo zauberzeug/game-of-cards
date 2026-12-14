@@ -197,19 +197,19 @@ Per cite (long form: `reference.md` § Citation anchor check):
    prose naming both or neither → DECLINE as `anchor tree ambiguous`.
    Then relocate the anchor text in HEAD and rewrite the number
    **only** on a UNIQUE match — step 3 already refused the lines that
-   match everywhere. Never guess. Two or more exact matches in a `.py`
-   file: a statement is its text plus the definition it sits in, so
-   keep the hits whose enclosing `def`/`class` chain (`Cls.method`,
-   read with `ast`) equals the anchor line's at the anchor commit.
-   Exactly one left → relocate there; none, several, or no enclosing
-   definition → DECLINE. When the anchor is a `def`/`class` line whose
-   exact text is gone, retry on a unique `def <name>(` /
-   `class <name>(`: a definition is identified by its NAME, not by its
-   parameter list, so a keyword-only argument appended to a signature
-   must not read as "the code was refactored away". Two or more
-   definitions of that name is an ambiguous match — DECLINE. Both rules
-   feed the endpoint mapper only; step 1's pair check still decides
-   what a range emits.
+   match everywhere. Never guess. Two or more copies in HEAD or at the
+   anchor commit is no unique match: a statement is its text plus the
+   definition it sits in, so in a `.py` file keep the HEAD hits whose
+   enclosing `def`/`class` chain (`Cls.method`, read with `ast`) equals
+   the anchor line's at the anchor commit. Exactly one left → relocate
+   there; none, several, or no enclosing definition → DECLINE. When the
+   anchor is a `def`/`class` line whose exact text is gone, retry on a
+   unique `def <name>(` / `class <name>(`: a definition is identified by
+   its NAME, not by its parameter list, so a keyword-only argument
+   appended to a signature must not read as "the code was refactored
+   away". Two or more definitions of that name is an ambiguous match —
+   DECLINE. Both rules feed the endpoint mapper only; step 1's pair
+   check still decides what a range emits.
 
 Cites the recipe declines — ambiguous occurrence, trivial anchor,
 anchor tree ambiguous, anchor gone, ambiguous match, incoherent pair,

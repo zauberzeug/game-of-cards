@@ -202,13 +202,18 @@ def live_instance(at_anchor: bool) -> None:
     print(f"  inside `{chain(old, LIVE_START)}`. The anchor tree holds its first line at "
           + ", ".join(f"{i + 1} (`{chain(old, i + 1)}`)"
                       for i, line in enumerate(old) if line == old[LIVE_START - 1]) + ":")
+    moved = False
     for n in (LIVE_START, LIVE_END):
         verdict, at = relocate(old, head, n, at_anchor=at_anchor)
         where = f" -> {LIVE_PATH}:{at} inside `{chain(head, at)}`" if at else ""
         print(f"    {n}: {old[n - 1].strip()!r}")
         print(f"        documented step 4: {verdict}{where}")
-    print("  The range declines only because its end endpoint's text is gone; the start")
-    print("  endpoint alone would move into the call site the card contrasts it with.\n")
+        moved = moved or (at is not None and chain(head, at) != chain(old, n))
+    if moved:
+        print("  The range declines only because its end endpoint's text is gone; the start")
+        print("  endpoint alone would move into the call site the card contrasts it with.\n")
+    else:
+        print("  Neither endpoint moves into another definition; the range declines.\n")
 
 
 def main() -> int:

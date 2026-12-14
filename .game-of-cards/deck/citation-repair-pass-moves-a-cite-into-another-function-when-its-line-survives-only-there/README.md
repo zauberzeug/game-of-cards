@@ -1,21 +1,21 @@
 ---
 title: citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there
 summary: "Refine-deck's citation recipe takes a unique exact match as it stands, so when the cited copy of a repeated line is rewritten in its own function while an identical copy survives in a sibling, the pass moves the cite into the sibling past every guard. One live instance: the sister call site cited by append-marker-block-duplicates-content-when-file-has-two-complete-marker-blocks would land on the very call site the card contrasts it with, held back only because its range's other endpoint is gone. A line the anchor tree held twice was identified by its definition from the start, so the enclosing-definition rule should run on it even when HEAD holds one copy."
-status: active
+status: done
 stage: null
 contribution: low
 created: "2026-12-14T04:56:00Z"
-closed_at: null
+closed_at: "2026-12-14T05:24:07Z"
 human_gate: none
 advances: []
 advanced_by: []
 tags: [bug, documentation]
 definition_of_done: |
-  - [ ] TDD: `reproduce.py` exits zero — `SKILL.md` step 4 counts copies at the anchor commit as well as in HEAD, and the replay declines the fixture cite instead of moving it into `append_block`.
-  - [ ] TDD: `tests/test_refine_deck_citation_anchor.py` gains a replay where the cited copy is rewritten and a sibling's copy survives, which the documented recipe declines, and a scope test where a line unique at the anchor commit still relocates into a renamed function; the first fails against the 2026-12-14 wording.
-  - [ ] MECHANICAL: `reference.md` § Citation anchor check states the anchor-tree trigger, its reason, the live instance and its cost, and the `ambiguous match` row counts copies at the anchor commit as well as in HEAD.
-  - [ ] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits, and `tests/test_skill_body_size.py` stays green (trim or raise the refine-deck cap, recorded in its comment block).
-  - [ ] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
+  - [x] TDD: `reproduce.py` exits zero — `SKILL.md` step 4 counts copies at the anchor commit as well as in HEAD, and the replay declines the fixture cite instead of moving it into `append_block`.
+  - [x] TDD: `tests/test_refine_deck_citation_anchor.py` gains a replay where the cited copy is rewritten and a sibling's copy survives, which the documented recipe declines, and a scope test where a line unique at the anchor commit still relocates into a renamed function; the first fails against the 2026-12-14 wording.
+  - [x] MECHANICAL: `reference.md` § Citation anchor check states the anchor-tree trigger, its reason, the live instance and its cost, and the `ambiguous match` row counts copies at the anchor commit as well as in HEAD.
+  - [x] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits, and `tests/test_skill_body_size.py` stays green (trim or raise the refine-deck cap, recorded in its comment block).
+  - [x] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
 worker: {who: "claude[bot]", where: main}
 ---
 
@@ -25,10 +25,11 @@ worker: {who: "claude[bot]", where: main}
 
 - `goc/templates/skills/refine-deck/SKILL.md` § Defunct file:line citations,
   step 4 — the unique-match relocation, and the enclosing-definition
-  tie-break, whose trigger counts copies in HEAD only.
+  tie-break, whose trigger counted copies in HEAD only until this card.
 - `goc/templates/skills/refine-deck/reference.md` § Citation anchor check —
   the paragraph opening "The rule chooses among exact matches and relaxes
-  nothing else", which states this gap as a limit.
+  nothing else", which stated this gap as a limit; the section "Copies count
+  at the anchor commit too" replaces that sentence.
 
 ## What's broken
 
@@ -87,6 +88,23 @@ An `ast` replay over the open and active cards on 2026-12-14 found one unique
 exact match whose enclosing chain differs from its anchor line's, and it is
 this live instance.
 
+A second census at closure, the same day, measured what the new trigger
+changes (token-exact walk without the hand-off or neighbour rules, `ast`
+chains, single-occurrence cites only):
+
+```text
+cites resolved on open and active cards:        751 (1,096 endpoints)
+defunct endpoints with a substantial anchor:    265
+  unique exact match in HEAD:                   159 (141 .py, 18 other files)
+    anchor tree held the line twice or more:      1  (the live instance)
+endpoints reaching the name rule:                 1  (its anchor tree held the name once)
+```
+
+So the trigger turns exactly one relocation on this deck into a decline, the
+wrong one. After the fix, `reproduce.py` exits 0: the fixture cite declines
+as `no copy left inside write_source`, and both endpoints of the live range
+decline.
+
 ## Why it matters
 
 - The cite lands on the call site its card contrasts it with.
@@ -105,28 +123,44 @@ this live instance.
 
 ## Fix
 
-Recommended — count copies at the anchor commit too:
+Applied 2026-12-14: copies are counted at the anchor commit as well as in
+HEAD.
 
-1. `SKILL.md` step 4: run the enclosing-definition tie-break when the anchor
-   text matches two or more lines in HEAD, or when the anchor tree held it two
-   or more times. A lone HEAD copy outside the anchor line's definition then
-   leaves no hit and declines. A line unique at the anchor commit keeps
-   today's behavior, so a renamed function or an extracted helper still
-   carries its cites.
-2. `reference.md` § Citation anchor check: replace the "Nor is the definition
-   a veto" sentence with the trigger, its reason (a line the anchor tree held
-   twice never had an identity apart from its definition), the live instance,
-   and its cost (a renamed definition whose sibling copy also went away now
-   declines rather than relocates). The `ambiguous match` row counts copies
-   at the anchor commit as well as in HEAD.
-3. Tests: a replay where the cited copy is rewritten and a sibling's copy
-   survives, and a scope test where a line unique at the anchor commit
-   relocates into a renamed function as before.
+1. `SKILL.md` step 4 now reads "Two or more copies in HEAD or at the anchor
+   commit is no unique match". In a `.py` file the enclosing-definition
+   tie-break then keeps the HEAD hits whose chain equals the anchor line's,
+   so a lone HEAD copy in a sibling's definition leaves no hit and declines.
+   A line unique at the anchor commit still relocates on a unique HEAD match,
+   so a renamed function or an extracted helper still carries its cites.
+   Where no chain can be read (module level, a non-Python file), a line the
+   anchor tree held twice declines whatever HEAD holds.
+2. `reference.md` § Citation anchor check: a new section, "Copies count at
+   the anchor commit too", replaces the "Nor is the definition a veto"
+   sentence. It states the trigger and its reason (a line the anchor tree
+   held twice never had an identity apart from its definition), the scope
+   boundary, the cost (a definition renamed while its sibling's copy went
+   away, or a line held twice where no chain can be read, now declines), the
+   live instance and the closure census. It also names the name rule's
+   HEAD-only count as an unmeasured limit. The Deciding paragraph defines
+   UNIQUE as one copy in HEAD and one at the anchor commit. The tie-break
+   paragraph and its "None left" bullet name the new trigger, and the
+   `ambiguous match` row counts copies at the anchor commit.
+3. Tests in `tests/test_refine_deck_citation_anchor.py`:
+   `DocumentedAnchorCopyRuleTest` (classifier, sibling agreement, residue
+   row), `SiblingSurvivorRelocateTest` (the replay that declines, the copy
+   kept in its own definition that still relocates, the documented cost) and
+   `AnchorCopyRuleScopeTest` (a line unique at the anchor commit follows a
+   renamed function). Against the 2026-12-14 wording the replay fails with
+   `9 is not None`: the old recipe moves the cite into `append_block`.
 
 The rule only turns a relocation into a decline, so when it is wrong the
-result is a reported decline, never a wrong rewrite.
+result is a reported decline, never a wrong rewrite. The alternative, refusing
+every unique match whose chain differs from the anchor line's, was not taken.
+It also declines a statement moved into an extracted helper or a renamed
+function, where the surviving copy is the cited statement, and the anchor tree
+can tell the two cases apart.
 
-Alternative: refuse every unique match whose chain differs from the anchor
-line's. That also declines a statement moved into an extracted helper or a
-renamed function, where the surviving copy is the cited statement, and the
-anchor tree can tell the two cases apart.
+refine-deck `SKILL.md` is 17,181 bytes against its 17,200 cap, so the cap was
+not raised. This card changed the recipe, not the cards. The live instance's
+range already declined; from the next refine-deck pass on, both of its
+endpoints decline, and a reader re-anchors it from its card's prose.

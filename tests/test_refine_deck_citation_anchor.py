@@ -138,6 +138,17 @@ read of the anchor tree and the shapes that still decline; the fixture puts
 the cited guard in three predicates and proves the documented recipe places
 it in the one the card names, where the copy nearest the old number is a
 sibling's.
+
+That tie-break's trigger had a gap of its own:
+`citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there`
+found it counting copies in HEAD alone. When a definition rewrites its copy of
+a repeated line while a sibling's copy survives, HEAD holds one copy, the
+match reads as unique, and the recipe moved the cite into the sibling past
+every guard: one live cite on this deck, a sister call site, would have landed
+on the call site its card contrasts it with. The classifier pins the count at
+the anchor commit, the fixture replays that rewrite and the rename the rule
+costs, and a scope test proves a line unique at the anchor commit still
+follows a renamed function.
 """
 
 from __future__ import annotations
@@ -223,6 +234,13 @@ HANDOFF_UNSEEN = "a-token-kept-across-a-commit-was-never-written-there"
 # coordinate, and read the same.
 ENCLOSING_GUARDED = "repeated-line-placed-by-its-enclosing-definition"
 TEXT_ONLY = "repeated-line-identified-by-its-text-alone"
+
+# Copy-count verdicts. HEAD_COPIES_ONLY is the recipe as it shipped on
+# 2026-12-14: the tie-break above runs on two or more copies in HEAD, so a line
+# the anchor tree held twice and HEAD holds once reads as a unique match
+# wherever that copy sits, in a sibling's definition included.
+ANCHOR_COPIES_COUNTED = "copies-counted-in-head-and-at-the-anchor-commit"
+HEAD_COPIES_ONLY = "copies-counted-in-head-alone"
 
 # What the recipe answers about one cited line.
 CURRENT = "current"
@@ -564,6 +582,68 @@ REPEAT_IN_LISTED = 36  # the copies in HEAD, one per predicate
 REPEAT_IN_READY = 48
 REPEAT_IN_SCHEDULER = 60
 
+# The sibling-survivor fixture, after the live instance on this deck. Two
+# writers share a guard, and the card cites the copy in `write_source`, the
+# sister call site, to contrast it with `append_block`. `write_source` then
+# rewrites its own copy while the file grows above both, so HEAD holds the
+# guard once, inside `append_block`: a unique match in the very definition the
+# card contrasts the cite with.
+SIBLING_GUARD = "    if pattern.search(text):"
+SIBLING_APPEND = [
+    "def append_block(text, block):",
+    '    """Replace the marker block, or append one."""',
+    '    pattern = re.compile(r"<!-- BEGIN -->.*?<!-- END -->", re.DOTALL)',
+    SIBLING_GUARD,
+    "        return pattern.sub(lambda _: block, text)",
+    "    return text + block",
+    "",
+]
+SIBLING_APPEND_REWRITTEN = [
+    "def append_block(text, block):",
+    '    """Replace every marker block, or append one."""',
+    '    pattern = re.compile(r"<!-- BEGIN -->.*?<!-- END -->", re.DOTALL)',
+    "    replaced, count = pattern.subn(lambda _: block, text)",
+    "    return replaced if count else text + block",
+    "",
+]
+SIBLING_WRITE = [
+    "def write_source(text, value):",
+    '    """Set the `source:` key, replacing the first match."""',
+    '    pattern = re.compile(r"^#?source:.*$", re.MULTILINE)',
+    SIBLING_GUARD,
+    '        return pattern.sub(lambda _: f"source: {value}", text, count=1)',
+    '    return text + f"source: {value}"',
+]
+SIBLING_WRITE_REWRITTEN = [
+    "def write_source(text, value):",
+    '    """Set the `source:` key, preferring an active line to a comment."""',
+    '    active = re.compile(r"^source:.*$", re.MULTILINE)',
+    "    if active.search(text):",
+    '        return active.sub(lambda _: f"source: {value}", text, count=1)',
+    '    return text + f"source: {value}"',
+]
+SIBLING_WRITE_RENAMED = ["def set_source(text, value):"] + SIBLING_WRITE[1:]
+
+
+def sibling_source(*definitions: list[str], grown: bool = False) -> list[str]:
+    """The fixture module: its definitions, below two lines of growth if `grown`."""
+    preamble = ['"""Fixture module: two writers check a pattern first."""', "import re", ""]
+    growth = ["LIMIT = 3", ""] if grown else []
+    return preamble + growth + [line for d in definitions for line in d]
+
+
+SIBLING_V1 = sibling_source(SIBLING_APPEND, SIBLING_WRITE)
+SIBLING_HEAD = sibling_source(SIBLING_APPEND, SIBLING_WRITE_REWRITTEN, grown=True)
+SIBLING_CITED = 14  # the guard inside `write_source` at the filing commit
+SIBLING_IN_APPEND = 9  # the one copy HEAD holds, inside `append_block`
+SIBLING_KEPT_IN_WRITE = 15  # where the guard sits once the OTHER copy goes
+# The scope fixture: the guard sits once at the anchor commit, inside
+# `write_source`, and HEAD renames the function around it.
+SCOPE_V1 = sibling_source(SIBLING_APPEND_REWRITTEN, SIBLING_WRITE)
+SCOPE_HEAD = sibling_source(SIBLING_APPEND_REWRITTEN, SIBLING_WRITE_RENAMED, grown=True)
+SCOPE_CITED = 13  # the guard inside `write_source` at the filing commit
+SCOPE_IN_RENAMED = 15  # the same guard inside `set_source` in HEAD
+
 
 def documented_anchor(prose: str) -> str | None:
     """Which anchor commit does this stretch of skill prose prescribe?
@@ -806,6 +886,35 @@ def documented_enclosing_rule(prose: str) -> str | None:
     if tie_break and anchor_side and one_left and module_level_declined:
         return ENCLOSING_GUARDED
     return TEXT_ONLY
+
+
+# A trigger that counts copies in both trees: "two or more copies in HEAD or
+# at the anchor commit", or "... times ...". The words "at the anchor commit"
+# alone are no evidence, since the tie-break already reads the anchor line's
+# chain there.
+_BOTH_TREES = re.compile(r"\b(?:copies|times) in head or at the anchor commit\b")
+
+
+def documented_anchor_copy_rule(prose: str) -> str | None:
+    """Does this stretch of skill prose count copies at the anchor commit?
+
+    The enclosing-definition tie-break tells copies of a line apart, so what
+    its trigger counts decides which lines it ever sees. Counted in HEAD alone,
+    it never sees the line whose cited copy its own definition rewrote while a
+    sibling's copy survives: HEAD holds one copy, the match reads as unique,
+    and the cite moves into the sibling past every guard. A line the anchor
+    tree held twice never had an identity apart from its definition, so the
+    count has to cover both trees.
+
+    Prose that never relocates is not the recipe and returns None. Prose that
+    relocates with a trigger naming HEAD alone is HEAD_COPIES_ONLY: the
+    shipped text this was filed against, which reads the anchor commit for the
+    chain and still counts its copies nowhere.
+    """
+    flat = _flat(prose)
+    if "relocate" not in flat and "look for the anchor text" not in flat:
+        return None
+    return ANCHOR_COPIES_COUNTED if _BOTH_TREES.search(flat) else HEAD_COPIES_ONLY
 
 
 def documented_idempotence_check(prose: str) -> bool:
@@ -1269,6 +1378,26 @@ def build_repeated_line_repo(
     git(repo, "commit", "-q", "-m", "grow the file; two siblings repeat the guard")
 
 
+def build_sibling_survivor_repo(
+    repo: Path, filed: list[str], head: list[str], cited_line: int
+) -> None:
+    """File a cite on the sister call site's guard, then change the writers."""
+    init_fixture_repo(repo)
+    write_source(repo, filed)
+    (repo / card_readme()).write_text(
+        f"# {CARD}\n\n"
+        "`append_block` does not pass `count=1`; the sister call site in "
+        f"`write_source` (`{CITED_FILE}:{cited_line}`) does.\n",
+        encoding="utf-8",
+    )
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "file the card citing the sister call site")
+
+    write_source(repo, head)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "grow the file; rework the writers")
+
+
 def write_retire_card(repo: Path, target: int, decoy: int) -> None:
     (repo / card_readme()).write_text(
         f"# {CARD}\n\n"
@@ -1623,6 +1752,7 @@ def relocate(
     *,
     by_name: bool = False,
     by_enclosing: bool = False,
+    anchor_copies: bool = False,
 ) -> int | None:
     """Steps 3-4 for ONE endpoint: compare to HEAD, relocate the anchor text.
 
@@ -1633,6 +1763,9 @@ def relocate(
     match of that definition's name. `by_enclosing=True` adds the tie-break
     for the opposite case — exact text found TWICE OR MORE — keeping the
     copies whose enclosing definition is the anchor line's.
+    `anchor_copies=True` counts the copies the anchor tree held as well, so a
+    lone HEAD copy of a line the anchor tree held twice is no unique match:
+    it goes to the tie-break, or declines without one.
 
     Returns the line number the pass would write, or None where step 4
     declines (anchor gone, ambiguous, or trivial).
@@ -1645,7 +1778,8 @@ def relocate(
     if trivial_anchor(anchor):
         return None  # matches everywhere: never guess
     hits = [i + 1 for i, line in enumerate(head) if line == anchor]
-    if len(hits) == 1:
+    held_twice = anchor_copies and anchored.count(anchor) > 1
+    if len(hits) == 1 and not held_twice:
         return hits[0]
     if by_name and not hits:
         return relocate_by_name(anchor, head)
@@ -1655,7 +1789,12 @@ def relocate(
 
 
 def repair(
-    repo: Path, mode: str, *, by_name: bool = False, by_enclosing: bool = False
+    repo: Path,
+    mode: str,
+    *,
+    by_name: bool = False,
+    by_enclosing: bool = False,
+    anchor_copies: bool = False,
 ) -> int | None:
     """The skill's per-cite recipe on a single-line cite."""
     readme = (repo / card_readme()).read_text(encoding="utf-8")
@@ -1666,7 +1805,12 @@ def repair(
     anchored = git(repo, "show", f"{commit}:{CITED_FILE}").splitlines()
     head = (repo / CITED_FILE).read_text(encoding="utf-8").splitlines()
     return relocate(
-        anchored, head, cited_line, by_name=by_name, by_enclosing=by_enclosing
+        anchored,
+        head,
+        cited_line,
+        by_name=by_name,
+        by_enclosing=by_enclosing,
+        anchor_copies=anchor_copies,
     )
 
 
@@ -3495,6 +3639,217 @@ class RepeatedLineRelocateTest(unittest.TestCase):
             "with no copy left in the definition the anchor line sat in, the "
             "recipe must DECLINE; a rename is not the matcher's call",
         )
+
+
+class DocumentedAnchorCopyRuleTest(unittest.TestCase):
+    """A line the anchor tree held twice was never identified by its text."""
+
+    # Step 4's tie-break sentences as they shipped on 2026-12-14: the anchor
+    # commit is read for the chain, and the copies are counted in HEAD alone.
+    SHIPPED_STEP_FOUR = (
+        "Then relocate the anchor text in HEAD and rewrite the number **only** "
+        "on a UNIQUE match — step 3 already refused the lines that match "
+        "everywhere. Never guess. Two or more exact matches in a `.py` file: a "
+        "statement is its text plus the definition it sits in, so keep the "
+        "hits whose enclosing `def`/`class` chain (`Cls.method`, read with "
+        "`ast`) equals the anchor line's at the anchor commit. Exactly one "
+        "left → relocate there; none, several, or no enclosing definition "
+        "→ DECLINE."
+    )
+
+    def test_core_skill_counts_copies_at_the_anchor_commit(self) -> None:
+        self.assertEqual(
+            ANCHOR_COPIES_COUNTED,
+            documented_anchor_copy_rule(skill_step_four()),
+            "refine-deck SKILL.md step 4 must count the anchor line's copies "
+            "at the anchor commit as well as in HEAD; counted in HEAD alone, "
+            "a line whose cited copy was rewritten while a sibling's survived "
+            "reads as a unique match and moves into the sibling",
+        )
+
+    def test_reference_sibling_prescribes_the_same_count(self) -> None:
+        self.assertEqual(
+            documented_anchor_copy_rule(skill_step_four()),
+            documented_anchor_copy_rule(reference_anchor_section()),
+            "refine-deck's core skill and its reference sibling count a "
+            "repeated line's copies in different trees; a pass following "
+            "either would move a different set of cites",
+        )
+
+    def test_the_shipped_count_this_amended_is_head_only(self) -> None:
+        # The classifier's own proof that it can fail: the shipped sentence
+        # names the anchor commit, for the chain, and counts nothing there.
+        self.assertIn("at the anchor commit", _flat(self.SHIPPED_STEP_FOUR))
+        self.assertEqual(
+            HEAD_COPIES_ONLY, documented_anchor_copy_rule(self.SHIPPED_STEP_FOUR)
+        )
+
+    def test_prose_that_never_relocates_is_unclassifiable(self) -> None:
+        self.assertIsNone(
+            documented_anchor_copy_rule(
+                "Anchor = that line's text at the commit that last WROTE the "
+                "number, counted on the anchor commit's tree."
+            )
+        )
+
+    def test_residue_row_counts_copies_at_the_anchor_commit(self) -> None:
+        # The row is where a reader learns why a cite was left alone, and a
+        # cite whose lone HEAD copy sits in a sibling now declines here.
+        full = [
+            line
+            for line in reference_anchor_section().splitlines()
+            if line.startswith("|") and "ambiguous match" in line
+        ]
+        self.assertEqual(1, len(full))
+        row = _flat(full[0])
+        self.assertIn(
+            "at the anchor commit",
+            row,
+            "the ambiguous-match row must count the copies the anchor tree "
+            "held, or a decline of a lone HEAD copy reads as unexplained",
+        )
+
+
+class SiblingSurvivorRelocateTest(unittest.TestCase):
+    """The cited copy is rewritten; the only copy left is a sibling's."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def replay(
+        self,
+        filed: list[str] = SIBLING_V1,
+        head: list[str] = SIBLING_HEAD,
+        cited_line: int = SIBLING_CITED,
+    ) -> int | None:
+        """The documented recipe on the fixture, rules read off the prose."""
+        build_sibling_survivor_repo(self.repo, filed, head, cited_line)
+        step_four = skill_step_four()
+        return repair(
+            self.repo,
+            documented_anchor(skill_step_two()),
+            by_name=documented_definition_rule(step_four) == NAME_GUARDED,
+            by_enclosing=documented_enclosing_rule(step_four) == ENCLOSING_GUARDED,
+            anchor_copies=(
+                documented_anchor_copy_rule(step_four) == ANCHOR_COPIES_COUNTED
+            ),
+        )
+
+    def test_documented_recipe_keeps_the_cite_out_of_the_sibling(self) -> None:
+        self.assertIsNone(
+            self.replay(),
+            "the recipe refine-deck ships must DECLINE a cite whose line the "
+            "anchor tree held twice when the one copy left in HEAD sits in "
+            "another definition; moving it there lands the sister call site's "
+            "cite on the call site its card contrasts it with",
+        )
+
+    def test_the_fixture_leaves_one_copy_in_the_sibling(self) -> None:
+        # Not a spec — the fixture's own proof that it exercises the
+        # defect: two copies at the anchor commit, one per writer, and one in
+        # HEAD, inside the writer the card does not cite, which the recipe as
+        # shipped on 2026-12-14 takes as a unique match.
+        filed = [i + 1 for i, line in enumerate(SIBLING_V1) if line == SIBLING_GUARD]
+        left = [i + 1 for i, line in enumerate(SIBLING_HEAD) if line == SIBLING_GUARD]
+        self.assertEqual(2, len(filed))
+        self.assertIn(SIBLING_CITED, filed)
+        self.assertEqual([SIBLING_IN_APPEND], left)
+        self.assertEqual("write_source", enclosing_chain(SIBLING_V1, SIBLING_CITED))
+        self.assertEqual(
+            "append_block", enclosing_chain(SIBLING_HEAD, SIBLING_IN_APPEND)
+        )
+        build_sibling_survivor_repo(self.repo, SIBLING_V1, SIBLING_HEAD, SIBLING_CITED)
+        self.assertEqual(
+            SIBLING_IN_APPEND,
+            repair(self.repo, AUTHORING, by_name=True, by_enclosing=True),
+        )
+
+    def assert_rule_shipped(self) -> None:
+        # The cases below hold with the count in HEAD alone too, so without
+        # this they would pass on the very wording the rule replaced.
+        self.assertEqual(
+            ANCHOR_COPIES_COUNTED,
+            documented_anchor_copy_rule(skill_step_four()),
+            "refine-deck SKILL.md step 4 no longer counts copies at the anchor "
+            "commit",
+        )
+
+    def test_the_copy_left_in_the_cited_definition_still_relocates(self) -> None:
+        # The sibling's copy went away instead: the lone copy is the cited one,
+        # in the definition the anchor line sat in, and the count changes
+        # nothing about where it goes.
+        self.assert_rule_shipped()
+        head = sibling_source(SIBLING_APPEND_REWRITTEN, SIBLING_WRITE, grown=True)
+        self.assertEqual(
+            SIBLING_KEPT_IN_WRITE,
+            self.replay(head=head),
+            "a lone HEAD copy inside the anchor line's own definition is the "
+            "one hit left by the tie-break; the recipe must relocate it",
+        )
+
+    def test_a_rename_that_also_lost_the_sibling_declines(self) -> None:
+        # The documented cost: with the sibling's copy gone AND the cited
+        # definition renamed, no copy sits in the anchor's chain, and the
+        # anchor tree cannot say the survivor is the cited copy.
+        self.assert_rule_shipped()
+        head = sibling_source(
+            SIBLING_APPEND_REWRITTEN, SIBLING_WRITE_RENAMED, grown=True
+        )
+        self.assertIsNone(
+            self.replay(head=head),
+            "a line the anchor tree held twice has no identity apart from its "
+            "definition; renamed, it is a reader's call, not a relocation",
+        )
+
+
+class AnchorCopyRuleScopeTest(unittest.TestCase):
+    """A line unique at the anchor commit relocates as it did before."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def test_a_line_unique_at_the_anchor_commit_follows_a_renamed_function(
+        self,
+    ) -> None:
+        build_sibling_survivor_repo(self.repo, SCOPE_V1, SCOPE_HEAD, SCOPE_CITED)
+        step_four = skill_step_four()
+        rules = dict(
+            by_name=documented_definition_rule(step_four) == NAME_GUARDED,
+            by_enclosing=documented_enclosing_rule(step_four) == ENCLOSING_GUARDED,
+        )
+        documented = repair(
+            self.repo,
+            documented_anchor(skill_step_two()),
+            anchor_copies=(
+                documented_anchor_copy_rule(step_four) == ANCHOR_COPIES_COUNTED
+            ),
+            **rules,
+        )
+        self.assertEqual(
+            SCOPE_IN_RENAMED,
+            documented,
+            "a line the anchor tree held once is the cited statement wherever "
+            "it now sits; the recipe must carry the cite into the renamed "
+            "function, not decline it for its new chain",
+        )
+        self.assertEqual(
+            repair(self.repo, AUTHORING, anchor_copies=False, **rules), documented
+        )
+
+    def test_the_scope_fixture_crosses_into_another_chain(self) -> None:
+        # Not a spec — the fixture's own proof that a veto on every unique
+        # match whose chain differs would decline it: one copy then, one now,
+        # and the definition around it renamed.
+        self.assertEqual(1, SCOPE_V1.count(SIBLING_GUARD))
+        self.assertEqual(SIBLING_GUARD, SCOPE_V1[SCOPE_CITED - 1])
+        self.assertEqual(SIBLING_GUARD, SCOPE_HEAD[SCOPE_IN_RENAMED - 1])
+        self.assertEqual(1, SCOPE_HEAD.count(SIBLING_GUARD))
+        self.assertEqual("write_source", enclosing_chain(SCOPE_V1, SCOPE_CITED))
+        self.assertEqual("set_source", enclosing_chain(SCOPE_HEAD, SCOPE_IN_RENAMED))
 
 
 if __name__ == "__main__":
