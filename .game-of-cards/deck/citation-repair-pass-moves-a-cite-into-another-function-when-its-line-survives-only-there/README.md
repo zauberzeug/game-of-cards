@@ -1,7 +1,7 @@
 ---
 title: citation-repair-pass-moves-a-cite-into-another-function-when-its-line-survives-only-there
 summary: "Refine-deck's citation recipe takes a unique exact match as it stands, so when the cited copy of a repeated line is rewritten in its own function while an identical copy survives in a sibling, the pass moves the cite into the sibling past every guard. One live instance: the sister call site cited by append-marker-block-duplicates-content-when-file-has-two-complete-marker-blocks would land on the very call site the card contrasts it with, held back only because its range's other endpoint is gone. A line the anchor tree held twice was identified by its definition from the start, so the enclosing-definition rule should run on it even when HEAD holds one copy."
-status: open
+status: active
 stage: null
 contribution: low
 created: "2026-12-14T04:56:00Z"
@@ -16,6 +16,7 @@ definition_of_done: |
   - [ ] MECHANICAL: `reference.md` § Citation anchor check states the anchor-tree trigger, its reason, the live instance and its cost, and the `ambiguous match` row counts copies at the anchor commit as well as in HEAD.
   - [ ] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits, and `tests/test_skill_body_size.py` stays green (trim or raise the refine-deck cap, recorded in its comment block).
   - [ ] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # Citation repair moves a cite into another function when its line survives only there
