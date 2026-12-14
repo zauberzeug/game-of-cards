@@ -53,6 +53,7 @@ advanced_by:
   - card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it
   - attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check
   - claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed
+  - advance-card-guide-says-priority-flows-the-wrong-way-along-an-advances-edge
 tags: [meta-fix, documentation, infra]
 definition_of_done: |
   - [ ] (replace with real criteria once the decision below is recorded)
@@ -105,10 +106,11 @@ the *unguarded* claims.
 | `CardSchemaSummaryRuleTest` + `SummaryRuleProbeTest` + `PreFixTextFiresTest` (own file, `tests/test_card_schema_summary_rule.py`) | [card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it](../card-schema-says-summary-is-not-validator-enforced-but-validate-requires-it/) | 2026-12-07 |
 | `Layer3CheckNamesTest` + `PreFixTextFiresTest` (own file, `tests/test_layer_3_closure_check_names.py`) | [attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check](../attest-passes-cards-that-validate-rejects-though-docs-promise-a-schema-check/) | 2026-12-07 |
 | `ClaimPushTargetsTheUpstreamTest` (own file, `tests/test_claim_push_targets_the_upstream.py`) | [claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed](../claim-push-ignores-the-tracking-branch-so-racing-claims-on-per-agent-branches-both-succeed/) | 2026-12-07 |
+| *(none yet — open)* | [advance-card-guide-says-priority-flows-the-wrong-way-along-an-advances-edge](../advance-card-guide-says-priority-flows-the-wrong-way-along-an-advances-edge/) | — |
 
-Forty-four instances across seven months, each its own file → claim → fix →
+Forty-five instances across seven months, each its own file → claim → fix →
 guard cycle. `advanced_by` is the authoritative count; the table above shows
-thirty-four of them, because nine closed instances and one still-open one carry
+thirty-five of them, because nine closed instances and one still-open one carry
 the edge but no row yet
 ([five-of-six-content-stubs-promise-inlining-no-shipped-skill-performs](../five-of-six-content-stubs-promise-inlining-no-shipped-skill-performs/),
 [meta-fix-predicate-cannot-fire-on-a-newly-filed-umbrella-card](../meta-fix-predicate-cannot-fire-on-a-newly-filed-umbrella-card/),

@@ -689,3 +689,34 @@ Three datums for the scope question:
 
 Rows added; the count is reconciled in place: 44 edges, 34 rows, the gap
 still ten.
+
+## 2026-12-14T01:06:26Z — Forty-fifth instance: a repaired and guarded section kept its wrong neighbour
+
+- Forty-fifth:
+  [advance-card-guide-says-priority-flows-the-wrong-way-along-an-advances-edge](../advance-card-guide-says-priority-flows-the-wrong-way-along-an-advances-edge/).
+  Item 1 of advance-card's § Edge vs tag says an `advances` edge means "the
+  dependent inherits the source's priority". `compute_values` scores a card
+  from the cards it advances, so the source inherits the dependent's
+  priority. The sentence dates from `175058ff` (2026-05-26) and was wrong
+  that day.
+
+Two datums for the scope question:
+
+- **The twenty-third's section, repaired around this clause.** The
+  twenty-third instance fixed the epic verb in the same section, nine lines
+  below, and its run-it guard (`tests/test_skill_advance_example_direction.py`)
+  matches `goc advance A --by B` examples and backticked
+  `` `x.advances: [y]` `` encodings. A direction stated in words fits
+  neither pattern. So a section counted as repaired and guarded since
+  2026-09-21 kept a false claim about the same edge. This is the
+  thirteenth's lesson one level wider: a guard keyed to one claim shape
+  misses the other shapes that state the same fact.
+- **A second self-contradicting skill.** As with the forty-second, the
+  correct statement sits in the same file: the backwards-aggregation bullet
+  twenty lines further down says children inherit the epic's value. The
+  fact is also cheap to derive. A two-card scratch deck and one
+  `compute_values` call give the direction, which is the run-it technique
+  the fourteenth and twenty-third already use.
+
+Row added; the count is reconciled in place: 45 edges, 35 rows, the gap
+still ten.
