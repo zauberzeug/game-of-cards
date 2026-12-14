@@ -1,7 +1,7 @@
 ---
 title: citation-repair-pass-declines-repeated-lines-that-their-enclosing-function-tells-apart
 summary: "When a cite's anchor line occurs more than once in the file at HEAD, refine-deck's citation recipe declines it as an ambiguous match, though the anchor tree and HEAD both say which function the line sits in. On 2026-12-14 the 71 such declines sat in 50 cards, every one decision-gated, a median 144 days after their numbers were last written; matching the enclosing function as well as the line places 49 of them, 48 in the function their card's prose names. Nothing else repairs them: the stale-parks scan flags only anchors gone from the file, and an ambiguous anchor is still there."
-status: open
+status: active
 stage: null
 contribution: medium
 created: "2026-12-14T02:08:57Z"
@@ -16,6 +16,7 @@ definition_of_done: |
   - [ ] TDD: `tests/test_refine_deck_citation_anchor.py` gains a contract test that classifies the shipped step 4 as carrying the rule and a replay test on a three-copy fixture, both failing against today's wording.
   - [ ] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits, and `tests/test_skill_body_size.py` stays green (trim or raise the refine-deck cap, recorded in its comment block).
   - [ ] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # Citation repair declines a repeated line that its enclosing function tells apart
