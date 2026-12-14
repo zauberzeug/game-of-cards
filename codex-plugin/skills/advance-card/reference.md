@@ -95,9 +95,11 @@ prose-only and forces forensic readers to grep `log.md`. Prefer the
 The full decision procedure behind the core skill's short form:
 
 1. **Same value chain — does the source's closure deliver a piece of
-   the target's value?** → `advances` edge. The dependent inherits
-   the source's priority and cannot close until the source closes
-   (see `Skill(card-schema)` "Value-flow axis").
+   the target's value?** → `advances` edge, written on the source:
+   `source.advances: [target]`. The source inherits the target's
+   priority (a discounted share of its value), and the target, the
+   dependent, cannot close until the source closes (see
+   `Skill(card-schema)` "Value-flow axis").
 2. **Same theme, no closure-time dependency — would a future filter
    ("show me all the X cards") want them grouped?** → shared **tag**.
    No edge in either direction.

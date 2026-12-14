@@ -1,5 +1,11 @@
-"""Regression guard: a shipped `goc advance` example must build the edge its
-own prose claims.
+"""Regression guards: the shipped skills must state an `advances` edge's
+direction the way goc builds and scores it.
+
+Two claim shapes, one guard class each. Both run the engine rather than
+restate it, and each is shown to fire on the shipped text it was written for.
+
+**Verb examples** (`SkillAdvanceExampleDirectionTest`) — a shipped
+`goc advance` example must build the edge its own prose claims.
 
 `goc advance <title> --by <advancer>` writes `advancer.advances += title`, so a
 skill body that states an encoding (``child.advances: [epic]``) and then hands
@@ -17,10 +23,32 @@ it against a scratch deck. Examples written with generic placeholders
 (`<title> --by <other>`) carry no role-named claim to compare against and are
 reported as uncovered rather than silently dropped; the vacuity check below
 fails if the covered set ever empties.
+
+**Which end inherits priority** (`SkillValueInheritanceDirectionTest`) — a
+shipped sentence saying which end of an edge inherits the other's priority or
+value must name the end `compute_values` raises.
+
+advance-card's § Edge vs tag told agents "The dependent inherits the source's
+priority" from the day it was written until
+`advance-card-guide-says-priority-flows-the-wrong-way-along-an-advances-edge`,
+while the guard above passed the same section: a direction stated in words
+is neither a verb example nor a backticked encoding. An agent following the
+sentence wires the edge backwards to lift a card it means to raise.
+
+So the second guard asks the engine instead of restating it: a two-card
+scratch deck and one `compute_values` call say which end gains. It then reads
+every inheritance sentence in every shipped skill body, maps its role words
+onto the edge's ends — through the block's own `x.advances: [y]` encoding
+when it states one, else `_DEFAULT_ROLE_ENDS` — and fails on a sentence that
+names the other end. It is fail-closed on phrasing: an `inherit…` that has
+`priority` or `value` within a few words but that no `_INHERITANCE_CLAIMS`
+pattern parses fails the build too, so a reworded claim cannot slip out of
+scope the way the first one slipped past the verb guard.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import re
 import subprocess
@@ -255,6 +283,331 @@ class SkillAdvanceExampleDirectionTest(unittest.TestCase):
             msg="fed the pre-fix aggregation-epic bullet verbatim, the guard "
                 "accepted it. It is pinning nothing — re-derive it rather than "
                 "deleting this fixture.",
+        )
+
+
+# ---------------------------------------------------------------------------
+# Which end of an edge inherits priority — derived from `compute_values`.
+# ---------------------------------------------------------------------------
+
+# The two ends of an `advances` edge, named by the field each end's card
+# carries: the source lists the other card in `advances`, the target lists it
+# in `advanced_by`.
+SOURCE, TARGET = "advances", "advanced_by"
+_END_NAMES = {
+    SOURCE: "source (the card carrying `advances: [other]`)",
+    TARGET: "target (the card carrying `advanced_by: [other]`)",
+}
+
+# End words a sentence may use when its block states no encoding of its own.
+# The dependent is the card that cannot close until the other closes, i.e. the
+# target; child and epic follow the canonical aggregation encoding
+# `child.advances: [epic]`. Like `_IRREGULAR_SINGULARS`, this is a convention
+# about English role words, not a derivation.
+_DEFAULT_ROLE_ENDS = {
+    "source": SOURCE,
+    "child": SOURCE,
+    "target": TARGET,
+    "dependent": TARGET,
+    "epic": TARGET,
+}
+
+_ROLE = r"[A-Za-z][\w-]*"
+_NEGATION = (
+    r"(?:stops?|no longer|never|cannot|can't|can’t|(?:do|does|will) not"
+    r"|don't|don’t|doesn't|doesn’t|won't|won’t)"
+)
+
+# The claim shapes the guard parses, run against whitespace-collapsed blocks.
+# `heir` is the role said to inherit (or, with `neg`, said not to); `donor` is
+# the role whose priority or value is inherited.
+_INHERITANCE_CLAIMS = (
+    # "<heir> [negation] inherits [a discounted share of] the <donor>'s priority"
+    re.compile(
+        rf"\b(?P<heir>{_ROLE}) (?P<neg>{_NEGATION} )?inherit(?:s|ing|ed)? "
+        r"(?:(?:a|an|discounted|share|part|piece|portion|of) )*"
+        rf"the (?P<donor>{_ROLE})(?:'s|’s|s'|s’) (?:priority|value)\b",
+        re.IGNORECASE,
+    ),
+    # "<heir> [negation] inherits [its] priority from the <donor>"
+    re.compile(
+        rf"\b(?P<heir>{_ROLE}) (?P<neg>{_NEGATION} )?inherit(?:s|ing|ed)? "
+        r"(?:(?:its|their) )?(?:priority|value) from "
+        rf"(?:(?:the|its|their) )?(?P<donor>{_ROLE})\b",
+        re.IGNORECASE,
+    ),
+)
+
+# An `inherit…` token with `priority` / `value` up to eight words after it, or
+# up to three words before it, in the same clause, states which end gains.
+# Every one must sit inside a parsed claim; the group `tok` marks the token.
+# A clause ends at `.`, `:`, `;`, `!`, `?` or an em dash.
+_SAME_CLAUSE = r"[^\w.:;!?—]+"
+_CANDIDATES = (
+    re.compile(
+        rf"\b(?P<tok>inherit\w*)(?=(?:{_SAME_CLAUSE}[\w'’-]+){{0,8}}?"
+        rf"{_SAME_CLAUSE}(?:priority|value)\b)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        rf"\b(?:priority|value)\b(?:{_SAME_CLAUSE}[\w'’-]+){{0,3}}?"
+        rf"{_SAME_CLAUSE}(?P<tok>inherit\w*)",
+        re.IGNORECASE,
+    ),
+)
+
+
+class Inheritance(NamedTuple):
+    """One sentence's claim about which end of an edge inherits priority."""
+
+    heir: str              # role word said to inherit (or, negated, not to)
+    donor: str             # role word whose priority or value is inherited
+    negated: bool
+    heir_end: str | None   # SOURCE / TARGET, or None when the role is unmapped
+    donor_end: str | None
+    clause: str            # the matched text, for the failure message
+    source: str            # "<path>:<line>" of the block it was read from
+
+
+_PROBE_CARD = """\
+---
+title: {title}
+summary: Probe card for the value-flow direction of an advances edge.
+status: open
+stage: null
+contribution: {contribution}
+created: "2026-01-01T00:00:00Z"
+closed_at: null
+human_gate: none
+advances: {advances}
+advanced_by: {advanced_by}
+tags: [bug]
+definition_of_done: |
+  - [ ] MECHANICAL: probe
+---
+
+# {title}
+
+Probe body.
+"""
+
+
+def _engine_heir_end() -> str:
+    """Return the end of an `advances` edge that `compute_values` raises.
+
+    Builds a two-card scratch deck, `probe-source` advancing `probe-target`,
+    both with the same contribution, and loads it through the engine's own
+    card loader. Each card's value with the edge is compared with its value
+    once the edge is stripped, so the end that gains is read off the engine,
+    not off a restated formula. Exactly one end must gain; anything else
+    means the value law changed shape and the guard must be re-derived.
+    """
+    contribution = next(iter(engine.CONTRIBUTION_RANK))
+    titles = {SOURCE: "probe-source", TARGET: "probe-target"}
+    with tempfile.TemporaryDirectory() as tmp:
+        deck = Path(tmp)
+        for end, title in titles.items():
+            other = titles[TARGET if end == SOURCE else SOURCE]
+            fields = {SOURCE: "[]", TARGET: "[]"}
+            fields[end] = f"\n  - {other}"
+            (deck / title).mkdir()
+            (deck / title / "README.md").write_text(
+                _PROBE_CARD.format(
+                    title=title, contribution=contribution,
+                    advances=fields[SOURCE], advanced_by=fields[TARGET],
+                ),
+                encoding="utf-8",
+            )
+        cards = [engine.load_card(deck / title) for title in titles.values()]
+    if not all(cards):
+        raise AssertionError(f"the probe deck did not load as cards: {cards}")
+    edgeless = [
+        dataclasses.replace(c, frontmatter={**c.frontmatter, SOURCE: [], TARGET: []})
+        for c in cards
+    ]
+    with_edge = engine.compute_values(cards)
+    without = engine.compute_values(edgeless)
+    gained = [end for end, t in titles.items() if with_edge[t][0] > without[t][0]]
+    if len(gained) != 1:
+        raise AssertionError(
+            f"`compute_values` raised {gained or 'neither end'} of a two-card "
+            f"`advances` edge (values with the edge: "
+            f"{ {t: with_edge[t][0] for t in titles.values()} }, without: "
+            f"{ {t: without[t][0] for t in titles.values()} }). The guard assumes "
+            "exactly one end inherits — re-derive it from the new value law."
+        )
+    return gained[0]
+
+
+def _role_ends_in(block: str) -> dict[str, str | None]:
+    """Role word → edge end, from the block's own `x.advances: [y]` encodings.
+
+    A role two encodings in one block put on different ends maps to None, so a
+    sentence leaning on it is reported instead of being read either way.
+    """
+    ends: dict[str, str | None] = {}
+    for owner, field, other in _ENCODING_CLAIM.findall(block):
+        owner_end = SOURCE if field == "advances" else TARGET
+        other_end = TARGET if owner_end == SOURCE else SOURCE
+        for word, end in ((owner, owner_end), (other, other_end)):
+            role = _fold(word)
+            ends[role] = end if ends.get(role, end) == end else None
+    return ends
+
+
+def _fold(word: str) -> str:
+    """Fold a role word to a singular lower-case key (children → child, epics → epic)."""
+    w = word.lower()
+    w = _IRREGULAR_SINGULARS.get(w, w)
+    return w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+
+
+def _end_of(word: str, block_ends: dict[str, str | None]) -> str | None:
+    """The edge end a role word names: the block's encoding first, then the defaults."""
+    role = _fold(word)
+    if role in block_ends:
+        return block_ends[role]
+    return _DEFAULT_ROLE_ENDS.get(role)
+
+
+def _inheritance_claims(text: str, source: str) -> tuple[list[Inheritance], list[str]]:
+    """Return (parsed claims, `<path>:<line>: <excerpt>` for unparsed candidates)."""
+    claims: list[Inheritance] = []
+    unparsed: list[str] = []
+    for lineno, block in _blocks(text.splitlines()):
+        found = [m for rx in _INHERITANCE_CLAIMS for m in rx.finditer(block)]
+        ends = _role_ends_in(block) if found else {}
+        for m in found:
+            claims.append(Inheritance(
+                heir=m["heir"], donor=m["donor"], negated=bool(m["neg"]),
+                heir_end=_end_of(m["heir"], ends), donor_end=_end_of(m["donor"], ends),
+                clause=m.group(0), source=f"{source}:{lineno}",
+            ))
+        anchors = sorted({c.start("tok") for rx in _CANDIDATES for c in rx.finditer(block)})
+        for anchor in anchors:
+            if not any(m.start() <= anchor < m.end() for m in found):
+                excerpt = block[max(0, anchor - 60): anchor + 80]
+                unparsed.append(f"{source}:{lineno}: …{excerpt}…")
+    return claims, unparsed
+
+
+def _contradiction(claim: Inheritance, heir_end: str) -> str | None:
+    """Why `claim` disagrees with the engine's `heir_end`; None if it agrees."""
+    if claim.heir_end is None or claim.donor_end is None or claim.heir_end == claim.donor_end:
+        return (
+            f"cannot place {claim.heir!r} and {claim.donor!r} on opposite ends of "
+            f"the edge — use the role words {sorted(_DEFAULT_ROLE_ENDS)}, or state "
+            "the encoding as `x.advances: [y]` in the same block"
+        )
+    # Two ends, exactly one of which inherits: "X does not inherit Y's value"
+    # says Y's end is the one that does.
+    says = claim.donor_end if claim.negated else claim.heir_end
+    if says == heir_end:
+        return None
+    return (
+        f"says the {_END_NAMES[says]} inherits, but `compute_values` raises the "
+        f"{_END_NAMES[heir_end]}"
+    )
+
+
+def _scan_inheritance() -> tuple[list[Inheritance], list[str]]:
+    """Read every shipped skill body for inheritance sentences."""
+    claims: list[Inheritance] = []
+    unparsed: list[str] = []
+    for root in _SKILL_ROOTS:
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*.md")):
+            found, missing = _inheritance_claims(
+                path.read_text(encoding="utf-8"), str(path.relative_to(ROOT))
+            )
+            claims.extend(found)
+            unparsed.extend(missing)
+    return claims, unparsed
+
+
+class SkillValueInheritanceDirectionTest(unittest.TestCase):
+    heir_end: str
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.heir_end = _engine_heir_end()
+
+    def test_every_inheritance_sentence_names_the_end_compute_values_raises(self) -> None:
+        claims, _ = _scan_inheritance()
+        grouped: dict[tuple[str, str], list[str]] = {}
+        for claim in claims:
+            problem = _contradiction(claim, self.heir_end)
+            if problem:
+                grouped.setdefault((claim.clause, problem), []).append(claim.source)
+        failures = [
+            f"{', '.join(sites)}\n    \"{clause}\"\n    {problem}"
+            for (clause, problem), sites in sorted(grouped.items())
+        ]
+        self.assertEqual(
+            [], failures,
+            msg="a shipped skill sentence names the wrong end of an `advances` "
+                "edge as the one that inherits priority:\n\n" + "\n\n".join(failures),
+        )
+
+    def test_every_inheritance_sentence_is_parsed(self) -> None:
+        _, unparsed = _scan_inheritance()
+        self.assertEqual(
+            [], unparsed,
+            msg="a shipped skill sentence says something inherits priority or "
+                "value, but no `_INHERITANCE_CLAIMS` pattern parses it, so its "
+                "direction goes unchecked. Phrase it as '<end> inherits the "
+                "<end>'s priority' or extend the patterns:\n\n" + "\n\n".join(unparsed),
+        )
+
+    def test_the_covered_set_is_not_empty(self) -> None:
+        claims, _ = _scan_inheritance()
+        self.assertTrue(
+            claims,
+            msg="no shipped skill sentence states which end of an `advances` "
+                "edge inherits priority, so the direction check above ran "
+                "against nothing. Either every such sentence was reworded out "
+                "of the patterns or the scan stopped reading the skill trees — "
+                "re-derive the patterns rather than deleting this test.",
+        )
+
+    def test_the_guard_fires_on_the_sentence_the_card_found(self) -> None:
+        """Feed the pre-fix item 1 of § Edge vs tag through the guard."""
+        historical = (
+            "1. **Same value chain — does the source's closure deliver a piece of\n"
+            "   the target's value?** → `advances` edge. The dependent inherits\n"
+            "   the source's priority and cannot close until the source closes\n"
+            "   (see `Skill(card-schema)` \"Value-flow axis\").\n"
+        )
+        claims, unparsed = _inheritance_claims(historical, "fixture")
+        self.assertEqual([], unparsed, msg="the guard could not parse the pre-fix sentence")
+        self.assertEqual(1, len(claims), msg=f"expected one claim, read {claims}")
+        self.assertIsNotNone(
+            _contradiction(claims[0], self.heir_end),
+            msg="fed the pre-fix sentence verbatim, the guard accepted it. It "
+                "is pinning nothing — re-derive it rather than deleting this "
+                "fixture.",
+        )
+
+    def test_a_block_encoding_decides_which_end_its_roles_name(self) -> None:
+        """The backwards-aggregation bullet says children *stop* inheriting the
+        epic's value. That is true only because its own encoding,
+        `epic.advances: [children]`, puts the children on the target end;
+        read through the default role words, the same sentence is false."""
+        bullet = (
+            "- **Backwards aggregation** — `epic.advances: [children]`. **Never.**\n"
+            "  Defeats the value law (children stop inheriting the epic's value).\n"
+        )
+        verdicts = []
+        for text in (bullet, bullet.replace("`epic.advances: [children]`", "this shape")):
+            claims, unparsed = _inheritance_claims(text, "fixture")
+            self.assertEqual(([], 1), (unparsed, len(claims)), msg=f"{text!r}: {claims}")
+            verdicts.append(_contradiction(claims[0], self.heir_end) is None)
+        self.assertNotEqual(
+            verdicts[0], verdicts[1],
+            msg="the block's own encoding no longer changes which end its role "
+                "words name, so a negated sentence about a backwards shape is "
+                "read as a claim about the canonical one",
         )
 
 
