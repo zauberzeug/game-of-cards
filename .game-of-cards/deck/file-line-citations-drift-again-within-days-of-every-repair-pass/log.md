@@ -427,3 +427,35 @@ name in HEAD alone. A namesake surviving where the cited definition went away
 would take the cite. The reference states it as an unmeasured limit; the rule
 reached one endpoint on 2026-12-14, whose anchor tree held the name once. Like
 the two instances above, it needs a line number to have gone wrong first.
+
+## 2026-12-21T02:20:00Z — Another line-number recipe instance filed, this pass's cost, and a quiet-week green
+
+[`citation-repair-passes-disagree-on-whether-indentation-is-part-of-a-line-match`](../citation-repair-passes-disagree-on-whether-indentation-is-part-of-a-line-match/):
+the recipe identifies a cited line by its text and never says whether that
+text includes indentation. The 2026-12-07 and 2026-12-14 passes evidently
+compared stripped lines. They left 12 defunct cites, written by the
+2026-11-23 pass, as ambiguous matches, though each is unique when compared
+exactly, the reading the test suite's `relocate()` implements. That card fixes
+the recipe on its own. Any citation form that keeps a text anchor (A or D) has
+to state the same reading. Under B the question does not arise.
+
+Cost of the 2026-12-21 pass (9c7f4f71): 54 cites re-anchored across 40 cards,
+none of it new drift, since no Python file under `goc/` changed in the week. The
+enclosing-definition tie-break placed 42 of them, its first run on the deck.
+The other 12 are the cites above. Declined for a reader: 250 ambiguous
+occurrence, 146 trivial anchor, 22 anchor text absent, 17 ambiguous match, 2
+incoherent ranges as they arrived, and 1 half-moved range. A further 10 cites
+name paths that do not resolve, and 2 were held. The committed re-run
+proposed no further repair. Six of the repairs stranded a path-less `line N`
+label beside them, logged on
+[`citation-repair-pass-leaves-behind-line-numbers-written-without-a-file-path`](../citation-repair-pass-leaves-behind-line-numbers-written-without-a-file-path/).
+
+`reproduce.py` exits 0 today: 0 of the 2026-12-14 pass's 75 cites are wrong
+after seven days. That is a quiet week, not a fix. No commit in those seven
+days touched a Python file under `goc/`, where nearly all of those cites
+point; only skill prose changed. The
+2026-11-16 pass, measured the same way, was 99% wrong after six days. As
+`## Decision required` already says, DoD item 1 can only be met honestly by
+redefining what the script counts as decay. Until then, a green run says
+how much code changed after the last pass, not which citation form the deck
+uses.

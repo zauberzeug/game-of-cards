@@ -45,3 +45,38 @@ path, so they are evidence for DoD items 1 and 4 rather than a new card. Item
 4's migration needs both shapes, and item 1's reproducer needs to count them,
 or it reads zero while they rot. This pass rewrote none of them, because the
 migration is this card's claimed work.
+
+## 2026-12-21T02:07:19Z — Refine-deck pass: six more path-less numbers stranded by their lead's repair
+
+The 2026-12-21 pass (9c7f4f71) applied the enclosing-definition tie-break for
+the first time. That moved ranges which had sat as ambiguous-match declines
+since filing, and six of those moves stranded a prose `line N` label that had
+been in step with its lead until then. Each label is still in its anchor
+tree's coordinates. Where the same line in HEAD sits in the same function,
+its current number is given:
+
+- `goc-decide-archived-deliberation-entry-uses-card-filing-time`: "line 4604"
+  (the `decision recorded` entry in `_cmd_decide`). Its leads moved to
+  `engine.py:8173-8177` and `goc/engine.py:8329-8369`. The f-string line has
+  been reworded, so there is no exact match in HEAD.
+- `goc-quality-pass-dod-rewrite-silently-unchecks-previously-checked-items`:
+  "Line 3082" (`new_text = f"- [ ] {new_text}"`), now goc/engine.py:5507;
+  lead moved to `goc/engine.py:5475-5510`.
+- `goc-quality-pass-overstates-dod-rewrite-count-and-drops-unmatched-fixes`:
+  "lines 3429-3435" (now 5495 to a reworded end line), "Line 3487" (now
+  5553) and "line 3488" (now 5554). Its leads moved to `goc/engine.py:5475-5510`
+  and `goc/engine.py:5543-5554`.
+- `goc-unadvance-with-self-target-leaves-card-in-half-edge-state`: "lines
+  4388-4390" (the self-target guard in `_cmd_advance`), now
+  goc/engine.py:7967-7969, as the entry above found. Its leads moved to
+  `goc/engine.py:7960-7988` and `goc/engine.py:7991-8022`.
+
+Three repairs in the same pass sit beside numbers an earlier pass had already
+stranded: the backticked `5310` above, "lines 44-118" / "lines 121-143" in
+`openclaw-resolve-deck-dir-ignores-git-worktree-shared-deck-resolution`, and
+"line 7842" in `parked-active-cards-are-missing-from-goc-triage`.
+
+So each newly placeable lead strands whatever companions its paragraph holds
+until this card's group rule ships. The pass followed the recipe as shipped
+and rewrote none of the companions, because their migration is this card's
+claimed work.

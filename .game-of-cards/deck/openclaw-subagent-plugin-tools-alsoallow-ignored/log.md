@@ -23,3 +23,19 @@ Follow-up for the plugin-side fix: normalize sandbox paths such as `/workspace` 
 - Absorbed the duplicate `openclaw-subagent-spawn-doesnt-project-plugin-tools` (filed 2026-05-09, same symptom, never linked to this card) via `supersedes`; the maintainer approved the retirement in a human session on 2026-10-22.
 - Upstream state checked with `gh` today: openclaw/openclaw issue #23359 ("tools.subagents.tools.alsoAllow is accepted by schema but ignored at runtime") is CLOSED as completed since 2026-02-22 — before this card was filed — and PR #51388 ("fix(tool-policy): include alsoAllow entries in plugin tool allowlist") was closed **unmerged** on 2026-05-24.
 - So the `waiting_on: external` overlay points at a thread that will not deliver a fix. Re-check against current OpenClaw: re-run the "## Retest recipe" on the newest release, and either close this card (fixed by another change), or find/open the live upstream issue and point the wait at it. The overlay is left unchanged until that re-check happens.
+
+## 2026-12-21T02:07:19Z — Refine-deck stale-open check: the upstream picture is unchanged
+
+The card has had no log entry for 60 days, so the hygiene pass re-read it.
+The lead stands: nothing in this repo can fix it, because the defect is
+OpenClaw's plugin-tool projection for subagents.
+
+- Checked read-only with `gh` today: openclaw/openclaw PR #51388 is still
+  closed unmerged (2026-05-24). Searching that repo's pull requests for
+  `alsoAllow` returns tool-policy work merged through 2026-12-19. None of the
+  matches names the subagent `alsoAllow` projection in its title, so nothing
+  yet replaces the thread this overlay points at.
+- The deciding check is still this card's "## Retest recipe" on a current
+  OpenClaw release. It needs an OpenClaw host, which the hygiene runner does
+  not have. The `waiting_on: external` overlay and the gate are left as they
+  were.
