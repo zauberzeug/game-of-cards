@@ -28,6 +28,14 @@ definition_of_done: |
   - `create-card/SKILL.md:208` — ``Run via `uv run python deck/<title>/reproduce.py` ``
   - `create-card/SKILL.md:188`, `audit-deck/SKILL.md:138`, `audit-deck/SKILL.md:202` — tell the author
     to *write* `deck/<title>/reproduce.py`
+  - `refine-deck/reference.md:125` and `:144-145`: orphaned-dependency
+    sub-checks 3 and 4 glob `deck/*/README.md`, grep `deck/ --include='log.md'`
+    and `sed` on `deck/([^/]+)/log\.md`. These are not `deck/<title>/`
+    placeholders but literal roots, and they fail *silently*. On a canonical
+    deck grep prints only a warning to stderr, the pipelines print nothing, and
+    the hygiene pass reads "clean" whatever the deck holds. The same file
+    already resolves the root correctly at `:194`
+    (`DECK = ".game-of-cards/deck" if Path(".game-of-cards/deck").is_dir() else "deck"`).
 - `goc/templates/game_of_cards/config.yaml:4` — ``records their results in
   `deck/<title>/log.md` ``
 - Descriptive sites (`card-schema/SKILL.md:32` layout diagram,
