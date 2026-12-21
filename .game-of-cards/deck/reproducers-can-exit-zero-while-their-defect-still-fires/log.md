@@ -251,3 +251,25 @@ broken fixture prints `Defect no longer fires (or output shape changed)` and
 reads as a fix. A pass that trusted the exit code would have reported a live
 claim race as resolved. The verdict and the three setup fixes are in that
 card's `Staleness re-check` entry; the shipped script is unchanged.
+
+## 2026-12-21T02:30:00Z — Refine-deck pass: a reproducer that goes green when its window holds nothing to measure
+
+[`file-line-citations-drift-again-within-days-of-every-repair-pass/reproduce.py`](../file-line-citations-drift-again-within-days-of-every-repair-pass/)
+exits 0 today and prints `PASS: repaired citations survive ordinary code
+growth.` Its contract is in order: exit 0 is the "no longer fires" branch, and
+the harness runs. Its population was empty of the cause, though. It measures
+how many of the newest bulk repair pass's cites have decayed, and in the seven
+days since the 2026-12-14 pass no commit touched a Python file under `goc/`,
+so 0 of 75 could decay. The defect, bare line numbers that every later edit
+above them moves, is unchanged. The 2026-11-16 pass, measured the same way,
+was 99% wrong after six days.
+
+This shape is not an inverted exit code. The script's exit code follows what
+it measured, and the measurement window held nothing that could exercise the
+defect. It belongs in this card's classification for the same reason as the
+inverted ones: a closer who trusted exit 0 would tick that card's first DoD
+box on a quiet week. The instance is logged on that card, whose `## Decision
+required` already says the box can only go green honestly by redefining what
+the script counts as decay. A contract statement here could ask a measuring
+reproducer to report "not exercised" instead of passing when its window
+contains no change to the cited code.
