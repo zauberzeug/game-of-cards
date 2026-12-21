@@ -40,7 +40,7 @@ passes before and after — fully silent data loss, reachable from
       fm_text = fm_text.rstrip() + f"\n{field_name}: {new_value}"
   ```
 
-  then `goc/engine.py:491` re-attaches the blank run *after* the new line:
+  then `goc/engine.py:790` re-attaches the blank run *after* the new line:
 
   ```python
   return f"---\n{fm_text}{trailing}---\n{body}"
@@ -82,7 +82,7 @@ Reachability: `goc status <title> active` on a card without a `worker`
 field appends one via `_auto_populate_worker` (`goc/engine.py:7272`) — the
 routine claim step every pull-card session performs. `goc done` /
 `goc status <t> disproved|superseded` append `closed_at` the same way on
-hand-authored cards lacking the key (`goc/engine.py:5682`, `5310`). The
+hand-authored cards lacking the key (`goc/engine.py:5745`, `5310`). The
 precondition — a `|+` keep scalar as the *final* frontmatter field — is the
 exact shape the closed cards
 [frontmatter-re-drops-trailing-blank-line-of-final-keep-block-scalar](../frontmatter-re-drops-trailing-blank-line-of-final-keep-block-scalar/)

@@ -30,7 +30,7 @@ same crash hits `goc advance <child> --by <parent>` (and the other
 
 ## Location
 
-- `goc/engine.py:6252-6262` — `_add_to_list_field` (the repairer; raises).
+- `goc/engine.py:7666-7676` — `_add_to_list_field` (the repairer; raises).
 - `goc/engine.py:6297-6312` — `_repair_edge_diff` (calls it in the dry-run preview).
 - `goc/engine.py:7697-7710` — `_mutate_pair` (calls it via `--apply`, `advance`, `new`, `superseded --by`).
 - `goc/engine.py:2507-2525` — `find_half_edges` (the detector; tolerates the bare string).

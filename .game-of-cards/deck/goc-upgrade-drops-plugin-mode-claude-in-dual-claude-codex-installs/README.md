@@ -22,7 +22,7 @@ definition_of_done: |
 
 ## Location
 
-- `goc/install.py:428-449` — `_detect_installed_surfaces` (the detector)
+- `goc/install.py:468-489` — `_detect_installed_surfaces` (the detector)
 - `goc/install.py:2065-2066` — `upgrade()` consumes it: `default_agents = installed or DEFAULT_AGENTS`
 - `goc/install.py:1943-1944` — `goc install` pins `skills_source` (`vendored` iff Claude vendored, else `plugin`)
 
@@ -88,7 +88,7 @@ drops it (Claude briefing/import wiring never refreshed).
 no-flag `goc upgrade` is advertised as *the* basic upgrade command. A user who
 follows both loses the Claude briefing on the next upgrade with no diagnostic.
 The reachability path is entirely inside shipping code: `install()` at
-`install.py:1554-1567` writes plugin-mode Claude + vendored Codex; the next
+`install.py:1931-1944` writes plugin-mode Claude + vendored Codex; the next
 `upgrade()` at `install.py:2065` reads `_detect_installed_surfaces` and drops
 Claude.
 

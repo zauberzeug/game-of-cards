@@ -28,7 +28,7 @@ first-class to the read surfaces and invisible to the verb surfaces.
   `.resolve()` follows the symlink, so the containment check fails and
   the verb exits with `invalid card title 'sym-card' — a title is the
   bare card directory name inside the deck, not a path`.
-- `goc/engine.py:970-971` — `load_all_cards`:
+- `goc/engine.py:1363-1364` — `load_all_cards`:
   `for sub in sorted(DECK_DIR.iterdir()): if not sub.is_dir(): continue`
   — `is_dir()` follows symlinks, so the same entry loads for the queue,
   the board, and `validate_card` (which compares `fm["title"]` against

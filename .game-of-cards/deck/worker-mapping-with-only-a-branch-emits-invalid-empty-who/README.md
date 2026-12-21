@@ -75,7 +75,7 @@ The status verbs (`goc status`, the `done` paths) mutate via
 line. But six verbs re-emit the **entire** frontmatter through
 `emit_frontmatter` → `_emit_worker`:
 
-- `goc wait` (`_cmd_wait`, engine.py:4957)
+- `goc wait` (`_cmd_wait`, engine.py:7935)
 - `goc decide` (`_cmd_decide`, engine.py:8334)
 - `goc advance` / `goc unadvance` (`_add_to_list_field` / `_remove_from_list_field`, engine.py:7676 / engine.py:7685)
 - `goc quality-pass` (`_apply_summary_rewrite` / `_apply_dod_rewrite`, engine.py:5472 / engine.py:5510)

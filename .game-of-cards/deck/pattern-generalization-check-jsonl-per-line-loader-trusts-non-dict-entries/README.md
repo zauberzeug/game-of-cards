@@ -24,7 +24,7 @@ definition_of_done: |
 
 ## Hypothesis (unverified)
 
-`goc/templates/hooks/pattern_generalization_check.py:176-201` walks
+`goc/templates/hooks/pattern_generalization_check.py:330-355` walks
 the harness's JSONL transcript file backward, parsing each line with
 `json.loads`:
 

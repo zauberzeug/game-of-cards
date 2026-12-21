@@ -40,7 +40,7 @@ release, and the prescribed remedy is a branch reset.
 - `_git_claim_push_with_retry` — `goc/engine.py:5267` (the function)
 - the collapsing branch — `goc/engine.py:5323` (`if rebase.returncode != 0:`)
 - the message and its remedy — `goc/engine.py:5345`
-- the rival-identity read — `goc/engine.py:6380` (`worker = fm.get("worker")`)
+- the rival-identity read — `goc/engine.py:6527` (`worker = fm.get("worker")`)
 - the caller that turns the verdict into `sys.exit(2)` — `goc/engine.py:6021`
 - the opt-in — `claim_push_enabled`, `goc/engine.py:6367`
 

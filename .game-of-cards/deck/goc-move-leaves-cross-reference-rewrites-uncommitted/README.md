@@ -39,7 +39,7 @@ definition_of_done: |
 
 Every other state-mutation verb in the engine auto-commits by default
 and exposes a `--commit` / `--no-commit` pair. The advance verb is
-representative (`engine.py:4382-4400`):
+representative (`engine.py:7960-7988`):
 
 ```python
 def _cmd_advance(args):

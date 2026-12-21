@@ -40,7 +40,7 @@ no documented exit.
 - `goc/install.py:2039-2230` — `upgrade()` never migrates the deck tree:
   `_find_installed_deck_dir` (`goc/install.py:470-478`) resolves the legacy
   `deck/`, the sentinel is re-stamped *there*
-  (`goc/install.py:1825`), and `_sync_game_of_cards_config(...,
+  (`goc/install.py:2222`), and `_sync_game_of_cards_config(...,
   migrate_legacy=True)` (`goc/install.py:1389-1390`) migrates only the
   legacy `.claude/deck-config.yaml` config file — it never creates
   `.game-of-cards/deck/`.

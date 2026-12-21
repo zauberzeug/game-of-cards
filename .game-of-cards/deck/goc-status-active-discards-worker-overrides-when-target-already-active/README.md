@@ -157,6 +157,6 @@ if prior == new_status:
         return
 ```
 
-Then the mutation block at `engine.py:3997-4003` would need a guard
+Then the mutation block at `engine.py:7373-7385` would need a guard
 so it only writes `status` / `closed_at` when actually transitioning,
 and only writes worker when on the active branch.

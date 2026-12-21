@@ -22,9 +22,9 @@ definition_of_done: |
 
 ## Location
 
-- `goc/engine.py:3420-3437` — `_apply_dod_rewrite`. The fix is applied
+- `goc/engine.py:5475-5510` — `_apply_dod_rewrite`. The fix is applied
   only when `box_idx in fix_by_idx` for a real box (lines 3429-3435).
-- `goc/engine.py:3477-3488` — `_apply_verdict_interactive`. Line 3487
+- `goc/engine.py:5543-5554` — `_apply_verdict_interactive`. Line 3487
   sets `applied["dod"] = len(accepted_issues)` and line 3488 prints the
   same count, regardless of how many lines `_apply_dod_rewrite` mutated.
 

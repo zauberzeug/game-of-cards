@@ -23,7 +23,7 @@ definition_of_done: |
 ## Location
 
 - Round-trip writers (parse → mutate one field → `emit_frontmatter`):
-  `_cmd_wait` (`goc/engine.py:4749`), `_cmd_decide` (`goc/engine.py` `_cmd_decide`),
+  `_cmd_wait` (`goc/engine.py:7935`), `_cmd_decide` (`goc/engine.py` `_cmd_decide`),
   `_add_to_list_field` / `_remove_from_list_field` used by `goc advance` /
   `unadvance` / `repair-edges` (`goc/engine.py:7679`), `goc quality-pass`
   summary/DoD rewrites, and `goc migrate-list-style`.
@@ -39,7 +39,7 @@ reading the whole frontmatter, changing one key, and re-emitting the *entire*
 mapping through `emit_frontmatter`:
 
 ```python
-# _cmd_wait (engine.py:4713-4749) — representative of the round-trip verbs
+# _cmd_wait (engine.py:7881-7935) — representative of the round-trip verbs
 fm, body = parse_frontmatter(text)
 ...
 fm["waiting_until"] = new_until            # the ONLY intended change

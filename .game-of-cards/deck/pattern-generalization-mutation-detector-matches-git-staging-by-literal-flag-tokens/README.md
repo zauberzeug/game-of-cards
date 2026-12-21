@@ -31,7 +31,7 @@ the family stops generating new instances.
 
 ## Location
 
-`goc/templates/hooks/pattern_generalization_check.py:49-79` —
+`goc/templates/hooks/pattern_generalization_check.py:50-80` —
 `_is_broad_git_mutation`. Mirrored verbatim in
 `claude-plugin/hooks/pattern_generalization_check.py`,
 `codex-plugin/hooks/pattern_generalization_check.py`, and the TypeScript

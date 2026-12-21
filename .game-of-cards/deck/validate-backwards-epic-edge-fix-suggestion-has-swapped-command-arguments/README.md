@@ -42,7 +42,7 @@ Starting state of a backwards aggregation epic is
 into `child.advanced_by: [card]`.
 
 `_cmd_advance` / `_cmd_unadvance` semantics
-(`engine.py:4391-4423`): `goc advance <title> --by <advancer>` adds
+(`engine.py:7960-8022`): `goc advance <title> --by <advancer>` adds
 the edge `advancer → title`, i.e. `title.advanced_by += advancer`
 and `advancer.advances += title`. `goc unadvance` removes the same
 pair.

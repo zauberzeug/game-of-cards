@@ -22,7 +22,7 @@ definition_of_done: |
 
 ## Location
 
-`goc/engine.py:2345-2354` — `validate_card`, the `LIST_REL_FIELDS` loop:
+`goc/engine.py:2402-2411` — `validate_card`, the `LIST_REL_FIELDS` loop:
 
 ```python
 for field in LIST_REL_FIELDS:

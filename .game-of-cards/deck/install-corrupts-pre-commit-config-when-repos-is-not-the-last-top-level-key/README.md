@@ -174,7 +174,7 @@ control and exits 1 while any shape produces unparseable YAML.
 ## Why it matters — reachability path
 
 `_append_precommit_hook` is called from
-`goc/install.py:1571` inside the main `goc install` command (and from
+`goc/install.py:1948` inside the main `goc install` command (and from
 `goc/install.py:1818` inside `goc upgrade`) — the canonical entry
 points new consumers run. Consumers with a non-trivial
 existing pre-commit config are exactly the audience most likely to

@@ -37,7 +37,7 @@ if not_ready:
     marker += " ⏳"
 ```
 
-`card_is_ready` (`goc/engine.py:1694`) deliberately **does not** treat
+`card_is_ready` (`goc/engine.py:3354`) deliberately **does not** treat
 `dependency_blocked` as blocking — an open `advanced_by` prereq is advisory
 ("you may start"), only `waiting_impedes` and `human_gate` hide a card from the
 pull queue. The `-v` queue line and the JSON `dependency_awaiting` key

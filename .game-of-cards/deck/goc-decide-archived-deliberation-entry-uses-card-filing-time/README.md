@@ -33,7 +33,7 @@ archived `## Decision required` block (when present) and the
 time conventions:
 
 ```python
-# goc/engine.py:4581-4608 (excerpt)
+# goc/engine.py:8329-8369 (excerpt)
 now = _utc_now_iso()
 ...
 archived = extract_decision_required_section(body)
@@ -60,7 +60,7 @@ convention:
 
 - `_cmd_attest` (`engine.py:7113`, `engine.py:7198-7201`) — `today = _utc_now_iso()`
 - `_cmd_done` / `_cmd_done_bundle` (`engine.py:5740`, `engine.py:5770`, `engine.py:5851`) — `now = _utc_now_iso()`
-- `_cmd_move` (`engine.py:4547-4551`) — `now = _utc_now_iso()`
+- `_cmd_move` (`engine.py:8173-8177`) — `now = _utc_now_iso()`
 - The sibling `decision recorded` entry one line below (line 4604)
 
 The contradicted invariant is documented as

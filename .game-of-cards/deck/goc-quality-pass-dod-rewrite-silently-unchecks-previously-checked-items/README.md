@@ -22,7 +22,7 @@ definition_of_done: |
 
 ## Location
 
-- `goc/engine.py:3068-3085` — `_apply_dod_rewrite`. Line 3082 unconditionally
+- `goc/engine.py:5475-5510` — `_apply_dod_rewrite`. Line 3082 unconditionally
   prepends `- [ ]` whenever the LLM's `fix` payload does not start with
   `- [`.
 - `goc/engine.py:4468-4512` — `_QUALITY_PROMPT_TEMPLATE`. Documents the

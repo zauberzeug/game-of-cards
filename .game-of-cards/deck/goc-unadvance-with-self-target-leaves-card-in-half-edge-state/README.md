@@ -23,8 +23,8 @@ definition_of_done: |
 
 ## Location
 
-- `goc/engine.py:4403-4414` — `_cmd_unadvance` (no self-target guard).
-- `goc/engine.py:4382-4400` — `_cmd_advance` (has the guard at lines 4388-4390).
+- `goc/engine.py:7991-8022` — `_cmd_unadvance` (no self-target guard).
+- `goc/engine.py:7960-7988` — `_cmd_advance` (has the guard at lines 4388-4390).
 - `goc/engine.py:7697-7710` — `_mutate_pair` (reads `parent_text` before the first write, so child==parent makes the second write revert the first).
 
 ## What's broken

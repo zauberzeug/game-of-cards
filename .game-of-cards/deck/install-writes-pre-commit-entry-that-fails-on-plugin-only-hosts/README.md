@@ -45,7 +45,7 @@ definition_of_done: |
   untouched, and now fires on every commit rather than only on deck edits.
 
 - `goc/install.py:1657` — `_append_precommit_hook`, called unconditionally
-  for git repos at `goc/install.py:1576` (install) and `goc/install.py:1823`
+  for git repos at `goc/install.py:1948` (install) and `goc/install.py:2220`
   (upgrade). No `_is_plugin_context()` / `skills_source` gate, no check that
   any PATH-resolvable `goc` will exist on the host.
 

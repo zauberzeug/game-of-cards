@@ -23,7 +23,7 @@ definition_of_done: |
 
 ## Location
 
-`goc/engine.py:6265-6271` — `_remove_from_list_field`.
+`goc/engine.py:7679-7685` — `_remove_from_list_field`.
 
 ## What's broken
 

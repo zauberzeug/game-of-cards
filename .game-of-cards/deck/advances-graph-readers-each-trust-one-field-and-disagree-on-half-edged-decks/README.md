@@ -27,9 +27,9 @@ Every reader of the advances relation picks one of its two fields:
 
 | Consumer | Reads | Site |
 |---|---|---|
-| `compute_values`, the priority walk | `advances` | `goc/engine.py:3261` |
-| `live_direct` in `sort_default` | `advances` | `goc/engine.py:3586` |
-| `detect_advance_cycles`, the `goc validate` cycle gate | `advances` | `goc/engine.py:2497` |
+| `compute_values`, the priority walk | `advances` | `goc/engine.py:3603` |
+| `live_direct` in `sort_default` | `advances` | `goc/engine.py:3928` |
+| `detect_advance_cycles`, the `goc validate` cycle gate | `advances` | `goc/engine.py:2554` |
 | `_would_create_advance_cycle`, the guard of `advance`, `new` and `repair-edges` | `advances` | `goc/engine.py:2584` |
 | `validate_epic_edge_direction` (`BACKWARDS_EPIC_EDGE`) | `advances` | `goc/engine.py:2746` |
 | `filter_cards` for `--advances` | `advances` | `goc/engine.py:3703` |

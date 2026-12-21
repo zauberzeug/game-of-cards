@@ -186,7 +186,7 @@ validation running, which is precisely the state the hook exists to prevent.
 
 Reachability: no hand-authored YAML is needed to reach the offending input.
 `_append_precommit_hook` reads whatever `.pre-commit-config.yaml` the repo
-already has (`goc/install.py:1330`), and that file is written by pre-commit's own
+already has (`goc/install.py:1672`), and that file is written by pre-commit's own
 generator or by hand — neither of which goc controls, and neither of which
 guarantees two-space list items.
 

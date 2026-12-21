@@ -1,6 +1,6 @@
 ---
 title: goc-upgrade-cleanup-misses-prior-version-skills-and-hooks-renamed-since-install
-summary: "`_strip_claude_vendored_harness` (goc/install.py:928-992) and `_sync_skill_tree(replace_skills=True)` (install.py:1217-1255) identify GoC-owned content by enumerating the *current* templates directory. Any skill or hook GoC shipped in a *prior* version but has since renamed or removed (real example: `bootstrap/` → `kickoff/`, see closed card `rename-bootstrap-to-kickoff-as-onboarding-dialog`) is therefore not in the GoC-owned set, so the cleanup `shutil.rmtree` skips it. Stale prior-version GoC content survives indefinitely in `.claude/skills/` and `.claude/hooks/`, accumulating across upgrades. The closed predecessor `goc-upgrade-clobbers-non-goc-skills-and-validate-fails-in-plugin-mode` deliberately tightened these sets to preserve user-authored content; the unintended consequence is that *GoC*-authored content from earlier versions is now indistinguishable from user content under the current identification rule."
+summary: "`_strip_claude_vendored_harness` (goc/install.py:928-992) and `_sync_skill_tree(replace_skills=True)` (install.py:1530-1590) identify GoC-owned content by enumerating the *current* templates directory. Any skill or hook GoC shipped in a *prior* version but has since renamed or removed (real example: `bootstrap/` → `kickoff/`, see closed card `rename-bootstrap-to-kickoff-as-onboarding-dialog`) is therefore not in the GoC-owned set, so the cleanup `shutil.rmtree` skips it. Stale prior-version GoC content survives indefinitely in `.claude/skills/` and `.claude/hooks/`, accumulating across upgrades. The closed predecessor `goc-upgrade-clobbers-non-goc-skills-and-validate-fails-in-plugin-mode` deliberately tightened these sets to preserve user-authored content; the unintended consequence is that *GoC*-authored content from earlier versions is now indistinguishable from user content under the current identification rule."
 status: open
 stage: null
 contribution: medium
@@ -27,7 +27,7 @@ definition_of_done: |
 ## Location
 
 - `goc/install.py:928-992` — `_strip_claude_vendored_harness`, called from the vendored→plugin migration cleanup path (`install.py:2178-2202`)
-- `goc/install.py:1217-1255` — `_sync_skill_tree` `replace_skills` path, called from the vendored in-place refresh during `goc upgrade --keep-local-skills`
+- `goc/install.py:1530-1590` — `_sync_skill_tree` `replace_skills` path, called from the vendored in-place refresh during `goc upgrade --keep-local-skills`
 - `goc/install.py:958-961` — hook-file enumeration inside `_strip_claude_vendored_harness` (same shape)
 
 ## What's broken

@@ -64,7 +64,7 @@ DEFECT: validator accepts created ~73 years in the future
 ## Why it matters
 
 **Reachability path.** Engine writes use `_utc_now_iso()` for `created`
-(`_cmd_new` at `engine.py:4409`), so the offending input is **not**
+(`_cmd_new` at `engine.py:7601`), so the offending input is **not**
 produced by shipping code in normal operation. Realistic input paths
 match the closed_at peer's analysis:
 
