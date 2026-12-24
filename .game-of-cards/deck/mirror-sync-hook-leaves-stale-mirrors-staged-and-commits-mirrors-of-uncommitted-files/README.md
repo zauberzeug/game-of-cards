@@ -1,7 +1,7 @@
 ---
 title: mirror-sync-hook-leaves-stale-mirrors-staged-and-commits-mirrors-of-uncommitted-files
 summary: "The sync-plugin-assets pre-commit hook regenerates mirrors from the working tree and git-adds them into whatever index the running commit uses. On the pathspec commits AGENTS.md prescribes, that is git's temporary index, so the shared index keeps the old mirror blobs: AGENTS.md reads them as another agent's commit window, and they crash the next plain commit's pre-commit run. And any commit, a goc claim included, carries mirrors of an untracked source it does not contain, so its tree fails goc validate and the CI drift check."
-status: open
+status: active
 stage: null
 contribution: high
 created: "2026-12-21T00:52:50Z"
@@ -17,6 +17,7 @@ definition_of_done: |
   - [ ] EMPIRICAL: with the real framework installed in a scratch clone (`uvx --from pre-commit pre-commit install`), a pathspec template commit followed by a plain commit neither aborts with `patch does not apply` nor takes unstaged edits out of the working tree. The verdict is recorded in log.md.
   - [ ] MECHANICAL: AGENTS.md § "Parallel-Agent Commit Safety", § "Skill and hook files have two copies" (`AGENTS.md:251-262`), the plugin-assets paragraph (`AGENTS.md:423-426`) and the script's module docstring (`scripts/sync_plugin_assets.py:13-18`) state which sources the hook mirrors and what it does under a pathspec commit.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests`, `uv run goc validate` and `uv run python scripts/sync_plugin_assets.py --check` all pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # The mirror-sync pre-commit hook leaves stale mirrors staged and commits mirrors of uncommitted files
