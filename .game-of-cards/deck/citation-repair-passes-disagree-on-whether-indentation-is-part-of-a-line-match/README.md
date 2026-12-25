@@ -1,7 +1,7 @@
 ---
 title: citation-repair-passes-disagree-on-whether-indentation-is-part-of-a-line-match
 summary: "Refine-deck's citation recipe identifies a cited line by its text but never says whether that text includes indentation, so passes re-deriving it from prose split two ways. The 2026-12-07 and 2026-12-14 passes left 12 drifted cites unrepaired whose one shared trait is a twin differing only in indentation, the mark of a stripped comparison; the recipe's executable reading in the test suite compares exact lines and places all 12 in the function each card names. Even with the enclosing-definition tie-break, the choice still decides 5 of the 56 relocations the 2026-12-21 pass proposed."
-status: open
+status: active
 stage: null
 contribution: low
 created: "2026-12-21T02:11:32Z"
@@ -15,6 +15,7 @@ definition_of_done: |
   - [ ] TDD: `tests/test_refine_deck_citation_anchor.py` gains a replay where the cited line has an indentation-only twin inside its own definition, which the documented recipe relocates and does not call `current`, and a prose classifier that fails when the clause is removed.
   - [ ] MECHANICAL: `python scripts/sync_plugin_assets.py --check` and `python3 scripts/port_skills_to_openclaw.py --check` pass after the skill edits, and `tests/test_skill_body_size.py` stays green or its cap raise is recorded.
   - [ ] PROCESS: `uv run goc validate` and `uv run python -m unittest discover -s tests` pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # Citation repair passes disagree on whether indentation is part of a line match
