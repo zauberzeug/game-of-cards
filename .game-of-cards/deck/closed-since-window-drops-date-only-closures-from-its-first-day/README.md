@@ -1,7 +1,7 @@
 ---
 title: closed-since-window-drops-date-only-closures-from-its-first-day
 summary: "A relative --closed-since window (24h, 7d) promotes a date-only closed_at to midnight UTC and compares it against now minus the window, so a card closed on the window's first calendar day is dropped while --closed-since <that date> lists it. That breaks the rule _is_date_only states for comparing a day-granular value with a datetime, on the filter the standup skill's 24h view uses."
-status: open
+status: active
 stage: null
 contribution: low
 created: "2026-12-21T01:07:52Z"
@@ -15,6 +15,7 @@ definition_of_done: |
   - [ ] TDD: a regression test pins the relative-window comparison for date-only stamps: day granularity, as `_is_date_only` states. An absolute `--closed-since YYYY-MM-DD` and `--done --since` keep their current results.
   - [ ] MECHANICAL: the window filter at `goc/engine.py:5112-5116` compares a date-only `closed_at` by calendar day, or the card is flipped to `disproved` with the reason midnight promotion is the intended window semantics recorded in log.md.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests` and `uv run goc validate` pass, and the plugin mirrors are re-synced.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # A relative --closed-since window drops date-only closures from its first day
