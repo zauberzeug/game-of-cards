@@ -3775,7 +3775,8 @@ def parse_closed_since(value: str | None, *, now: datetime | None = None) -> dat
 
     Accepts `<N>h`, `<N>d`, `<N>w` relative windows, or an absolute
     `YYYY-MM-DD` ISO date (interpreted as midnight UTC). Returns the
-    inclusive lower bound: cards whose `closed_at >= threshold` pass.
+    inclusive lower bound: cards whose `closed_at >= threshold` pass, with a
+    date-only `closed_at` compared by its whole day (`_closed_on_or_after`).
     """
     if value is None:
         return None
@@ -3837,6 +3838,27 @@ def _closed_at_instant(value: object) -> datetime | None:
             return None
         return datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
     return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
+def _closed_on_or_after(value: object, threshold: datetime) -> bool:
+    """True when a card's `closed_at` falls on or after `threshold`.
+
+    The `--closed-since` window's membership test. A datetime stamp is an
+    instant and compares as one. A date-only stamp (`_is_date_only`) names a
+    UTC calendar day, so it compares at day granularity, as that predicate
+    requires: it passes when its day is on or after the threshold's UTC day.
+    Promoting it to midnight instead dropped a card closed on a relative
+    window's first day, because `now - 24h` falls later on that day than its
+    midnight, although most of the day lies inside the window. An absolute
+    `YYYY-MM-DD` threshold is already a midnight, where both readings agree.
+    A missing or unparseable stamp never passes.
+    """
+    dt = _closed_at_instant(value)
+    if dt is None:
+        return False
+    if _is_date_only(value):
+        return dt.date() >= threshold.astimezone(timezone.utc).date()
+    return dt >= threshold
 
 
 def _closed_recency_key(t: Card) -> tuple[int, float, str]:
@@ -4660,6 +4682,7 @@ def _build_parser() -> argparse.ArgumentParser:
                         metavar="WINDOW",
                         help="Filter to cards whose closed_at falls within "
                         "WINDOW (e.g. 24h, 7d, 2w) or since YYYY-MM-DD. "
+                        "A date-only closed_at counts as its whole UTC day. "
                         "Auto-extends --status to 'all' when set.")
     parser.add_argument("--waiting", action="store_true",
                         help="Filter to cards with an active impediment overlay "
@@ -5111,8 +5134,7 @@ def _cmd_default(args):
         if closed_since_threshold is not None:
             rows = [
                 t for t in rows
-                if (dt := _closed_at_instant(t.closed_at)) is not None
-                and dt >= closed_since_threshold
+                if _closed_on_or_after(t.closed_at, closed_since_threshold)
             ]
         if getattr(args, "waiting", False):
             # `--waiting` surfaces *active* impediments. A terminal card can
