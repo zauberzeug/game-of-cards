@@ -166,6 +166,29 @@ class PluginHookRegistrationTest(unittest.TestCase):
         errors = engine.validate_plugin_hook_registration()
         self._assert_each_payload_reports(errors, PROBE, "does not ship")
 
+    def test_registry_alone_is_held_to_the_payload_not_the_templates(self) -> None:
+        """A `hooks/` holding only `hooks.json` reports every registration as unshipped.
+
+        The templates provide every script registered here, so a check that
+        measured the shipped side against the template set would come back
+        clean. It must not: a host only ever runs a `hooks/` copy from an
+        installed payload, never the template, so however complete the
+        templates are they cannot back a registration the payload does not
+        ship. The template set is consulted nowhere in this check (card
+        `hook-registration-check-comment-promises-a-template-fallback-that-never-runs`).
+        """
+        hooks = (PRIMER, ROUTER, PATTERN)
+        self._templates(*hooks)
+        self._payloads(shipped=[], registered=_bind(*hooks))
+        errors = engine.validate_plugin_hook_registration()
+        for name in hooks:
+            self._assert_each_payload_reports(errors, f"registers {name},", "does not ship")
+        self.assertEqual(
+            len(hooks) * len(engine.PLUGIN_HOOK_REGISTRIES),
+            len(errors),
+            msg=f"expected one 'does not ship' error per script per payload; got {errors!r}",
+        )
+
     def test_matched_scripts_and_registrations_are_clean(self) -> None:
         self._templates(ROUTER, PROBE)
         self._payloads(shipped=[ROUTER, PROBE], registered=_bind(ROUTER, PROBE))

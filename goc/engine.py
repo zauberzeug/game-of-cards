@@ -1907,14 +1907,10 @@ def validate_plugin_hook_registration() -> list[str]:
     inert in consuming repos, including one whose own plugin keeps a
     `hooks.json` under `claude-plugin/` or `codex-plugin/`.
     """
-    from goc.install import claude_hook_bindings, deck_hook_scripts
+    from goc.install import claude_hook_bindings
 
     if not _is_goc_source_tree():
         return []
-    templates = PACKAGE_DIR / "templates"
-    if not (templates / "hooks").exists():
-        return []
-    shipped_by_source = set(deck_hook_scripts(templates))
 
     # Commands with no recognizable script path are `validate_hook_registration`'s
     # diagnostic to report; this caller wants the bindings it could read.
@@ -1931,14 +1927,10 @@ def validate_plugin_hook_registration() -> list[str]:
         registered = {name for _, name in bindings}
         rel = _display_path(registry)
 
-        # Compare against what the payload actually ships where present, and
-        # fall back to the template set otherwise: `--check` runs before the
-        # sync has copied anything into a freshly cloned payload dir.
-        shipped = (
-            {p.name for p in hooks_dir.glob("*.py")}
-            if hooks_dir.exists()
-            else shipped_by_source
-        )
+        # The payload's own scripts and nothing else: a host only ever runs a
+        # `hooks/` copy from an installed payload, never `templates/hooks/`,
+        # so the templates cannot stand in for a script this payload lacks.
+        shipped = {p.name for p in hooks_dir.glob("*.py")}
 
         for name in sorted(shipped - registered):
             errors.append(
