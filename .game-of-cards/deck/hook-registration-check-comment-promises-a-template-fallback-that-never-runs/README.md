@@ -1,7 +1,7 @@
 ---
 title: hook-registration-check-comment-promises-a-template-fallback-that-never-runs
 summary: "validate_plugin_hook_registration skips any payload without a hooks.json, so by the time it picks the shipped script set the hooks directory always exists and the fallback to the template set can never run. The comment above it promises a fallback for freshly cloned payload dirs that never happens, and anyone reading the code believes a branch exists that does not."
-status: open
+status: active
 stage: null
 contribution: low
 created: "2026-12-21T01:07:52Z"
@@ -14,6 +14,7 @@ definition_of_done: |
   - [ ] TDD: a test or `reproduce.py` shows that, for a payload whose `hooks/` holds only `hooks.json`, `validate_plugin_hook_registration` reports the registered scripts as not shipped. That pins today's actual behavior, and the `unverified` tag is dropped once it lands.
   - [ ] MECHANICAL: the unreachable `else shipped_by_source` branch and the comment promising it are removed (`goc/engine.py:1934-1941`), or replaced by a fallback that can run, if one is wanted. Each kept line describes what the check does.
   - [ ] PROCESS: `uv run python -m unittest discover -s tests`, `uv run goc validate` and `uv run python scripts/sync_plugin_assets.py --check` pass.
+worker: {who: "claude[bot]", where: main}
 ---
 
 # The hook-registration check's comment promises a template fallback that never runs
